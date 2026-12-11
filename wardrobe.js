@@ -22,6 +22,9 @@ for (const brand of ['', ...brandNames]) {
   link.href = brand ? `#brand/${encodeURIComponent(brand)}` : '#all-brands';
   link.textContent = brand || 'All brands';
   brandRoutes.set(link.hash, { link, brand });
+  if (brand === 'Yohji Yamamoto Y’s') {
+    brandRoutes.set(`#brand/${encodeURIComponent('Y’s Yohji Yamamoto')}`, { link, brand });
+  }
   brandOptions.append(link);
 }
 
