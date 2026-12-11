@@ -22,7 +22,8 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:focus-visible {
+a:focus-visible,
+.wardrobe-card-views:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
@@ -74,7 +75,37 @@ a:focus-visible {
   margin-bottom: 0.5rem;
 }
 
-.wardrobe-card:hover strong {
+.wardrobe-shoe-profile {
+  object-position: center bottom;
+}
+
+.wardrobe-card-views {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wardrobe-card .wardrobe-card-back {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.wardrobe-card-views[aria-pressed="true"] .wardrobe-card-back {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .wardrobe-card-views:hover:not(:focus-visible) .wardrobe-card-back {
+    visibility: visible;
+  }
+}
+
+a.wardrobe-card:hover strong {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

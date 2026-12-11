@@ -9,6 +9,11 @@ const products = [...grid.querySelectorAll('.wardrobe-card')].map(card => ({
   brand: card.querySelector('strong').textContent.trim(),
 }));
 
+grid.querySelector('.wardrobe-card-views')?.addEventListener('click', ({ currentTarget: button, pointerType }) => {
+  if (pointerType === 'mouse' && matchMedia('(hover: hover)').matches) return;
+  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+});
+
 const brandNames = [...new Set(products.map(product => product.brand))]
   .sort((a, b) => a.localeCompare(b));
 const brandRoutes = new Map();
