@@ -42,11 +42,6 @@ button:focus-visible,
 a:focus-visible {
   outline-offset: 3px;
 }
-@font-face {
-  font-family: 'Courier Prime';
-  font-weight: 700;
-  src: url(asset/fonts/Courier-Prime-Bold.woff);
-}
 .publication,
 .year-section,
 .blog-card,
@@ -215,7 +210,7 @@ body:not(.page-home) #content h4 {
 /* Homepage */
 .opening {
   display: grid;
-  grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
+  grid-template-columns: minmax(0, 51fr) minmax(0, 49fr);
   align-items: center;
 }
 .sentence {
@@ -238,34 +233,18 @@ body:not(.page-home) #content h4 {
 .sentence a:focus-visible {
   color: #707070;
 }
-.wordmark {
-  font:
-    700 1em/0 'Courier Prime',
-    monospace;
-  letter-spacing: -0.043em;
-  display: inline-block;
-  margin-inline-start: 0.02em;
-  transform: translateY(0.034em);
-}
-.wordmark i {
-  display: inline-block;
-  width: 0.31em;
-  height: 0.77em;
-  margin-inline: 0.05em 0.03em;
-  vertical-align: -0.064em;
-  background: currentColor;
-}
 .character {
-  align-self: start;
   margin: 0;
-  width: 82%;
   min-width: 0;
 }
 .print {
   width: 100%;
   display: block;
-  aspect-ratio: 1.25;
+  aspect-ratio: 2;
   min-width: 0;
+}
+.print[data-paint="0"] {
+  aspect-ratio: 27 / 8;
 }
 .print canvas {
   display: block;
@@ -414,6 +393,13 @@ body:has(#easter-egg-overlay[open]) {
   .print {
     height: 136px;
     aspect-ratio: auto;
+  }
+  .character:has([data-paint="0"]) {
+    inset-block-start: 6px;
+    width: min(47%, 200px, 100% - 170px);
+  }
+  .print[data-paint="0"] {
+    height: auto;
   }
   .sentence {
     font-size: min(8.94cqw, 60px);

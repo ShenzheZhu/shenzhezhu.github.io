@@ -156,7 +156,7 @@ function initGallery() {
           show(idx + 1);
         }
       }, 11000);
-  connectPaint();
+  const disconnectPaint = connectPaint();
   const heart = q('#easter-egg');
   const note = document.getElementById('easter-egg-overlay');
   heart.onclick = () => note.showModal();
@@ -181,6 +181,7 @@ function initGallery() {
   };
   film.onclose = () => video.pause();
   cleanHome = () => {
+    disconnectPaint();
     clearInterval(timer);
     if (film.open) film.close();
     if (note.open) note.close();

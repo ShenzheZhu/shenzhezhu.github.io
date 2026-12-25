@@ -2,7 +2,7 @@
 const connectPaint = (() => {
   const $ = (s) => document.querySelector(s);
   const names = [
-    'Humanly pencil',
+    'Humanly logo and wordmark',
     'AI agents',
     'Baoyuan Xia, 1976',
     'Issey Miyake × ASICS',
@@ -10,7 +10,7 @@ const connectPaint = (() => {
     'Blank paper',
   ];
   const files = [
-    'pencil-angled.png',
+    'humanly-wordmark.svg',
     null,
     'gallery/xia_chen_danqing_1976.jpg',
     'wardrobe/issey-miyake-asics-hyper-taping.jpg',
@@ -63,15 +63,28 @@ const connectPaint = (() => {
         }
       }
     }
-    const cols = mini ? [78, 91, 85, 111][n] : [119, 135, 114, 157, 159, 154][n];
-    const rows = Math.round((((cols * im.height) / im.width) * 12) / 19);
+    const cols = mini ? [288, 91, 85, 111][n] : [288, 135, 114, 157, 159, 154][n];
+    const lineHeight = n === 0 ? 16 : 19;
+    const rows = n === 0 ? 64 : Math.round((cols * im.height * 12) / (im.width * lineHeight));
     const w = cols * 12,
-      h = rows * 19;
+      h = rows * lineHeight;
     const orig = make(w, h),
       gc = orig.getContext('2d');
     gc.fillStyle = '#fff';
     gc.fillRect(0, 0, w, h);
-    gc.drawImage(im, 0, 0, w, h);
+    if (n === 0) {
+      // Keep the original 78-column pencil. Sample the letters separately from the brand SVG.
+      const pencil = new Image();
+      pencil.src = 'asset/pencil-angled.png';
+      await pencil.decode();
+      const penWidth = 78 * 12;
+      gc.drawImage(pencil, 0, 0, penWidth, h);
+      const left = penWidth + 4 * 12;
+      const textHeight = ((w - left) * 235) / 725;
+      gc.drawImage(im, 225, 0, 725, 235, left, (h - textHeight) / 2, w - left, textHeight);
+    } else {
+      gc.drawImage(im, 0, 0, w, h);
+    }
     const pixels = make(cols, rows).getContext('2d');
     pixels.imageSmoothingQuality = 'high';
     pixels.drawImage(orig, 0, 0, cols, rows);
@@ -90,6 +103,8 @@ const connectPaint = (() => {
       let d = 1 - lum;
       if (d < 0.045) continue;
       const r = (x * 17 + y * 23 + x * y * 7) % 101;
+      // Keep the fine pencil outline visible when the wordmark is scaled down.
+      if (n === 0) d = Math.min(1, d * 1.35);
       if (n === 3) d = Math.pow(d, 2.1);
       if (n === 2) d = Math.min(1, 1.28 * Math.pow(d, 0.83));
       let letter = ' .:-=+*0#%M@'[Math.min(11, Math.round(d * 11))];
@@ -102,11 +117,18 @@ const connectPaint = (() => {
           [0, 1, 2].map((k) => Math.max(0, Math.round(data[j + k] * 1.35 - 113))).join(',') +
           ')';
       } else g.fillStyle = 'rgba(8,8,8,' + Math.min(1, 0.25 + d * 0.9) + ')';
-      g.fillText(letter, x * 12, y * 19 + 10);
+      const baseline = y * lineHeight + Math.ceil(lineHeight / 2);
+      if (n === 0 && d > 0.42) {
+        g.strokeStyle = g.fillStyle;
+        g.lineWidth = 1.1;
+        g.strokeText(letter, x * 12, baseline);
+      }
+      g.fillText(letter, x * 12, baseline);
     }
-    return mini ? { print } : { orig, print };
+    return mini ? { print } : { orig, print, lineHeight };
   }
   function get(n, mini = false) {
+    if (n === 0) mini = false;
     const key = n + ':' + mini;
     if (!cache[key]) cache[key] = renderSubject(n, mini);
     return cache[key];
@@ -213,7 +235,7 @@ const connectPaint = (() => {
     if (!state) return;
     const a = document.createElement('a');
     a.download =
-      'shenzhe-' + ['pencil', 'agents', 'portrait', 'asics', 'monet', 'drawing'][active] + '.png';
+      'shenzhe-' + ['humanly', 'agents', 'portrait', 'asics', 'monet', 'drawing'][active] + '.png';
     a.href = paper.toDataURL();
     a.click();
   };
@@ -225,6 +247,7 @@ const connectPaint = (() => {
     const x = (e.clientX - rect.left) * scale,
       y = (e.clientY - rect.top) * scale;
     const radius = +size.value * 12;
+    const rowHeight = state.lineHeight;
     cursor.style.width = cursor.style.height = (radius * 2) / scale + 'px';
     cursor.style.top = e.clientY - box.top + 'px';
     cursor.style.left = e.clientX - box.left + 'px';
@@ -241,21 +264,21 @@ const connectPaint = (() => {
         ctx.font = 'bold 20px "Courier New",monospace';
         ctx.textBaseline = 'middle';
         for (let dx = -radius; dx <= radius; dx += 12) {
-          for (let dy = -radius; dy <= radius; dy += 19) {
+          for (let dy = -radius; dy <= radius; dy += rowHeight) {
             const a = Math.floor((cx + dx) / 12),
-              b = Math.floor((cy + dy) / 19);
-            const dist = Math.hypot(a * 12 + 6 - cx, b * 19 + 9 - cy);
+              b = Math.floor((cy + dy) / rowHeight);
+            const dist = Math.hypot(a * 12 + 6 - cx, b * rowHeight + rowHeight / 2 - cy);
             if (dist > radius) continue;
             const key = a + ' ' + b;
             if (trail.has(key)) continue;
             trail.add(key);
             ctx.fillStyle = 'white';
-            ctx.fillRect(a * 12, b * 19, 12, 19);
+            ctx.fillRect(a * 12, b * rowHeight, 12, rowHeight);
             ctx.fillStyle = '#151515';
             ctx.fillText(
               ' .:+*#@'[Math.min(6, Math.round(1 + 5 * (1 - dist / radius)))],
               a * 12,
-              b * 19 + 10,
+              b * rowHeight + Math.ceil(rowHeight / 2),
             );
           }
         }
@@ -296,17 +319,33 @@ const connectPaint = (() => {
   return function () {
     let cur = -1;
     const figure = $('.character');
+    let observer;
     if (figure) {
       const art = figure.querySelector('canvas');
+      const button = figure.querySelector('.print');
+      let currentPrint;
+      function displayPrint() {
+        if (!currentPrint || !art.clientWidth) return;
+        // Downsample the dense wordmark before it reaches a small phone screen.
+        const target = Math.round(art.clientWidth * window.devicePixelRatio * 2);
+        const width = cur === 0 ? Math.min(currentPrint.width, target) : currentPrint.width;
+        art.width = width;
+        art.height = Math.round((width * currentPrint.height) / currentPrint.width);
+        const context = art.getContext('2d');
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(currentPrint, 0, 0, art.width, art.height);
+      }
+      observer = new ResizeObserver(displayPrint);
+      observer.observe(button);
       async function preview(n) {
         if (n === cur) return;
         cur = n;
         const { print } = await get(n, true);
         if (cur !== n || !art.isConnected) return;
-        art.width = print.width;
-        art.height = print.height;
-        art.getContext('2d').drawImage(print, 0, 0);
-        figure.querySelector('.print').setAttribute('aria-label', 'Open ASCII Paint with ' + names[n]);
+        currentPrint = print;
+        button.dataset.paint = n;
+        displayPrint();
+        button.setAttribute('aria-label', 'Open ASCII Paint with ' + names[n]);
       }
       for (const a of document.querySelectorAll('[data-subject]')) {
         a.onpointerenter = (e) => {
@@ -321,5 +360,6 @@ const connectPaint = (() => {
     }
     if (first && new URLSearchParams(location.search).has('paint')) open(0);
     first = false;
+    return () => observer?.disconnect();
   };
 })();
