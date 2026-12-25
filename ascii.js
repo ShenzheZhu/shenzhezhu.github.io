@@ -520,7 +520,7 @@ const connectPaint = (() => {
         };
         a.onfocus = () => preview(Number(a.dataset.subject));
       }
-      preview(0);
+      preview(Number(button.dataset.paint));
     }
     for (const button of document.querySelectorAll('[data-paint]')) {
       button.onclick = () => open(Math.max(0, cur));
