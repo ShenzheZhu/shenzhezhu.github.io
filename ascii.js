@@ -24,6 +24,7 @@ const connectPaint = (() => {
     return c;
   };
   const cache = {};
+  const penWidth = 78 * 12;
   function renderAgents() {
     const pointer = [
       'x',
@@ -181,7 +182,6 @@ const connectPaint = (() => {
       const pencil = new Image();
       pencil.src = 'asset/pencil-angled.png';
       await pencil.decode();
-      const penWidth = 78 * 12;
       gc.drawImage(pencil, 0, 0, penWidth, h);
       const left = penWidth + 4 * 12;
       const textHeight = ((w - left) * 235) / 725;
@@ -189,6 +189,12 @@ const connectPaint = (() => {
     } else {
       gc.drawImage(im, 0, 0, w, h);
     }
+    const print = typeset(orig, n, lineHeight);
+    return mini ? { print } : { orig, print, lineHeight };
+  }
+  function typeset(orig, n, lineHeight) {
+    const { width: w, height: h } = orig;
+    const cols = w / 12, rows = h / lineHeight;
     const pixels = make(cols, rows).getContext('2d');
     pixels.imageSmoothingQuality = 'high';
     pixels.drawImage(orig, 0, 0, cols, rows);
@@ -229,7 +235,51 @@ const connectPaint = (() => {
       }
       g.fillText(letter, x * 12, baseline);
     }
-    return mini ? { print } : { orig, print, lineHeight };
+    return print;
+  }
+  // Downsample dense prints before they reach a small phone screen.
+  function fitPrint(canvas, print, width, sourceWidth = print.width) {
+    canvas.width = width;
+    canvas.height = Math.round((width * print.height) / sourceWidth);
+    const context = canvas.getContext('2d');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(print, 0, 0, sourceWidth, print.height, 0, 0, width, canvas.height);
+  }
+  async function pencilCycle({ print, lineHeight }) {
+    const eyes = new Image();
+    eyes.src = 'asset/pencil-eyes-light.webp';
+    await eyes.decode();
+    const track = document.createElement('span');
+    track.className = 'pencil-cycle';
+    track.setAttribute('aria-hidden', 'true');
+    const outline = make(0, 0);
+    const filled = make(0, 0);
+
+    // Align the square mark to the original pencil. The two eye cutouts
+    // are animated separately so closing them reveals the same printed ink.
+    const source = make(penWidth, print.height);
+    const ink = source.getContext('2d');
+    ink.fillStyle = 'white';
+    ink.fillRect(0, 0, penWidth, print.height);
+    ink.translate((penWidth - print.height) / 2, 0);
+    ink.scale(print.height / eyes.width, print.height / eyes.height);
+    ink.fillStyle = '#28221d';
+    ink.fillRect(59, 41, 30, 17);
+    ink.drawImage(eyes, 0, 0);
+    const inkPrint = typeset(source, 0, lineHeight);
+    const face = document.createElement('span');
+    face.className = 'pencil-eyes';
+    face.append(filled);
+    track.append(outline, face);
+    return {
+      track,
+      resize(width) {
+        const w = Math.round(width * penWidth / print.width);
+        if (w === outline.width) return;
+        fitPrint(outline, print, w, penWidth);
+        fitPrint(filled, inkPrint, w);
+      },
+    };
   }
   function get(n, mini = false) {
     if (n === 0 || n === 1) mini = false;
@@ -429,16 +479,13 @@ const connectPaint = (() => {
       const art = figure.querySelector('canvas');
       const button = figure.querySelector('.print');
       let currentPrint;
+      let pencil;
       function displayPrint() {
         if (!currentPrint || !art.clientWidth) return;
-        // Downsample dense prints before they reach a small phone screen.
         const target = Math.round(art.clientWidth * window.devicePixelRatio * 2);
         const width = cur === 2 ? currentPrint.width : Math.min(currentPrint.width, target);
-        art.width = width;
-        art.height = Math.round((width * currentPrint.height) / currentPrint.width);
-        const context = art.getContext('2d');
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(currentPrint, 0, 0, art.width, art.height);
+        fitPrint(art, currentPrint, width);
+        pencil?.resize(width);
       }
       observer = new ResizeObserver(displayPrint);
       observer.observe(button);
@@ -446,6 +493,8 @@ const connectPaint = (() => {
         if (n === cur) return;
         stopFollowing?.();
         stopFollowing = null;
+        pencil?.track.remove();
+        pencil = null;
         cur = n;
         const subject = await get(n, true);
         if (cur !== n || !art.isConnected) return;
@@ -454,6 +503,16 @@ const connectPaint = (() => {
         displayPrint();
         if (subject.cursors) stopFollowing = followPointer(art, subject, displayPrint);
         button.setAttribute('aria-label', 'Open ASCII Paint with ' + names[n]);
+        if (n === 0) {
+          // The static print remains usable if the second pencil cannot load.
+          subject.cycle ??= pencilCycle(subject).catch(() => null);
+          const cycle = await subject.cycle;
+          if (cycle && cur === n && art.isConnected) {
+            pencil = cycle;
+            pencil.resize(art.width);
+            button.append(pencil.track);
+          }
+        }
       }
       for (const a of document.querySelectorAll('[data-subject]')) {
         a.onpointerenter = (e) => {

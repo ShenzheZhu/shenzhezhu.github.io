@@ -241,6 +241,7 @@ body:not(.page-home) #content h4 {
   min-width: 0;
 }
 .print[data-paint="0"] {
+  position: relative;
   aspect-ratio: 27 / 8;
 }
 .print canvas {
@@ -248,6 +249,71 @@ body:not(.page-home) #content h4 {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.pencil-cycle {
+  display: none;
+}
+/* Humanly's pencil taps twice per six-second cycle. Only the first 78 of
+   288 columns move, so the wordmark and the editable print stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  .print:has(.pencil-cycle) > canvas {
+    clip-path: inset(0 0 0 calc(100% * 80 / 288));
+  }
+  .pencil-cycle {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: calc(100% * 78 / 288);
+    aspect-ratio: 936 / 1024;
+    transform-origin: 6.25% 96.875%;
+    animation: pencil-tap 3s ease-in-out infinite;
+  }
+  .pencil-cycle > * {
+    position: absolute;
+    inset: 0;
+    --pencil-side: 0 0, 100% 0, 100% 100%;
+    animation: pencil-ink 6s ease-in-out infinite;
+  }
+  .pencil-eyes {
+    --pencil-side: 0 0, 0 100%, 100% 100%;
+  }
+  .pencil-eyes::before,
+  .pencil-eyes::after {
+    content: '';
+    position: absolute;
+    left: 47.4%;
+    top: 33%;
+    width: 7.7%;
+    height: 11%;
+    background: white;
+    border-radius: 50%;
+    animation: pencil-blink 6s ease-in-out infinite;
+  }
+  .pencil-eyes::after {
+    left: 61.5%;
+  }
+}
+@keyframes pencil-tap {
+  0%, 78.67%, 100% { transform: translateY(0) rotate(0); }
+  82.93% { transform: translateY(-3%) rotate(-9deg); }
+  85.71% { transform: translateY(1.2%) rotate(-3deg); }
+  89.33% { transform: translateY(0) rotate(2.8deg); }
+  94.88% { transform: translateY(0) rotate(-1deg); }
+}
+@keyframes pencil-ink {
+  0%, 41.25%, 98.08%, 100% {
+    clip-path: polygon(var(--pencil-side), 60% 163%, 17% 119%, 13% 109%, 5% 105%, -2% 94%, -60% 45%);
+  }
+  47.65%, 91.68% {
+    clip-path: polygon(var(--pencil-side), 160% 55%, 117% 11%, 113% 1%, 105% -3%, 98% -14%, 40% -63%);
+  }
+}
+@keyframes pencil-blink {
+  0%, 45.52%, 71%, 71.4%, 93.81%, 100% { transform: scaleY(0.1); }
+  47.55%, 69.67%, 73%, 91.79% { transform: scaleY(1); }
 }
 
 /* The painting spans the two smaller works beside it. */
