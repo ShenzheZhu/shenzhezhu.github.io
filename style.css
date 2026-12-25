@@ -1499,12 +1499,24 @@ a:active {
 
   h2, h3 { font-size: 1.5rem; }
 
+  .news-list {
+    max-height: none;
+    overflow: visible;
+  }
+
   .pub-tabs {
+    flex-wrap: wrap;
     gap: 1.2rem;
     margin: 0.5rem 0 1.5rem;
   }
 
-  .pub-tab { font-size: 0.9rem; }
+  .pub-tab,
+  .blog-filter-tag {
+    min-height: 2rem;
+    min-width: 1.5rem;
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
 
   .year-section {
     display: flex;
@@ -1532,31 +1544,48 @@ a:active {
     padding: 0.25rem 0;
   }
 
+  .blog-filter-tags {
+    gap: 0 0.625rem;
+    margin-bottom: 0.5rem;
+  }
+
   .blog-card {
-    grid-template-columns: 52px 1fr;
-    gap: 0.8rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .blog-card-index {
+    display: none;
   }
 
   .blog-card-thumb {
-    grid-column: 2;
-    max-width: 220px;
+    width: min(100%, 10rem);
   }
 
-  .blog-card-body {
-    grid-column: 2;
-  }
-
-  .blog-card-index span {
-    font-size: 1.3rem;
-  }
-
-  .blog-card h4 {
-    font-size: 1.2rem;
+  .blog-card h4 a {
+    max-width: 100%;
   }
 
   .blog-post-main {
     max-width: 100%;
     padding: 3.5rem 1rem 3.5rem;
+  }
+
+  .blog-post-nav {
+    margin-bottom: 1.5rem;
+  }
+
+  .blog-post-nav a {
+    min-height: 2rem;
+  }
+
+  .blog-cite pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .wardrobe-months th:first-child {
+    width: 12%;
   }
 
   .blog-post h1 {
@@ -1567,6 +1596,7 @@ a:active {
 
   .blog-post p {
     max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .blog-post-source-figure,

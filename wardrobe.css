@@ -153,6 +153,28 @@ a.wardrobe-card:hover strong {
   white-space: nowrap;
 }
 
+@media (max-width: 768px) {
+  .wardrobe-categories,
+  .wardrobe-brands {
+    margin-bottom: 1rem;
+  }
+
+  .wardrobe-category-options,
+  .wardrobe-brand-options {
+    gap: 0 0.875rem;
+  }
+
+  .wardrobe-category-options a,
+  .wardrobe-brand-options a {
+    padding-block: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .wardrobe-card-meta {
+    display: block;
+  }
+}
+
 @media (min-width: 48rem) {
   .wardrobe-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
