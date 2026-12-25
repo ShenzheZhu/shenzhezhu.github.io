@@ -286,8 +286,11 @@ body:not(.page-home) #content h4 {
 .generated-ui {
   grid-area: 1 / 3 / span 2;
   justify-self: center;
-  width: 57%;
+  width: 62%;
   margin-top: 12%;
+}
+.generated-ui .caption {
+  text-wrap: balance;
 }
 .works {
   height: auto;
@@ -395,7 +398,7 @@ body:has(#easter-egg-overlay[open]) {
     width: 84%;
   }
   .generated-ui {
-    width: 78%;
+    justify-self: start;
   }
   #easter-egg {
     position: static;
