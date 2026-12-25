@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 70" width="116" height="70">
+  <defs>
+    <linearGradient id="water">
+      <stop stop-color="#459cc8"/>
+      <stop offset=".26" stop-color="#a7e4fa"/>
+      <stop offset=".46" stop-color="#fff"/>
+      <stop offset=".8" stop-color="#8ed1ef"/>
+      <stop offset="1" stop-color="#559ec2"/>
+    </linearGradient>
+    <clipPath id="fall">
+      <rect width="116" height="65" y="-65">
+        <animate attributeName="y" dur="6s" repeatCount="indefinite"
+          values="-65;0;0;66;66" keyTimes="0;.055;.53;.585;1"/>
+      </rect>
+    </clipPath>
+    <g id="ripple">
+      <ellipse rx="25" ry="3" fill="none" stroke="white" stroke-width="1.2">
+        <animate attributeName="rx" values="2;29" dur=".85s" repeatCount="indefinite"/>
+        <animate attributeName="ry" values=".5;3.6" dur=".85s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;0" dur=".85s" repeatCount="indefinite"/>
+      </ellipse>
+    </g>
+  </defs>
+  <!-- The rim is centered at (73, 64) in the mug photograph. -->
+  <g transform="translate(73 64)" opacity="0">
+    <animate attributeName="opacity" values="0;0;.9;.9;0;0" keyTimes="0;.05;.12;.73;.94;1" dur="6s" repeatCount="indefinite"/>
+    <ellipse fill="#90cce8" rx="33" ry="4.2">
+      <animate attributeName="rx" values="8;8;33;33" keyTimes="0;.05;.42;1" dur="6s" repeatCount="indefinite"/>
+    </ellipse>
+    <use href="#ripple"/>
+  </g>
+  <g clip-path="url(#fall)">
+    <path fill="url(#water)" d="M67 0H79Q75 36 76 58Q76 62 82 64Q73 67 64 64Q70 62 70 58Q71 36 67 0Z"/>
+    <path stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 13 2 9" d="M75 1L74 60">
+      <animate attributeName="stroke-dashoffset" from="0" to="-31" dur=".24s" repeatCount="indefinite"/>
+    </path>
+  </g>
+  <g fill="#77bfdf" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.055;.08;.58;.65;1" dur="6s" repeatCount="indefinite"/>
+    <circle r="1.65">
+      <animateMotion path="M71 63 Q60 34 50 64" dur=".58s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="1.3">
+      <animateMotion path="M74 63 Q84 23 94 64" dur=".72s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="1">
+      <animateMotion path="M74 63 Q79 44 86 64" dur=".43s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <ellipse fill="#83c9ea" rx="2.15" ry="3" cx="73" cy="-6">
+    <animate attributeName="cy" values="-6;-6;8;64;64" keyTimes="0;.59;.62;.67;1" dur="6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.67;.69;1" dur="6s" repeatCount="indefinite"/>
+  </ellipse>
+</svg>

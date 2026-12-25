@@ -318,7 +318,7 @@ body:not(.page-home) #content h4 {
 }
 #easter-egg {
   position: absolute;
-  inset-block-start: var(--pad);
+  inset-block-start: max(38px, var(--pad));
   inset-inline-end: var(--pad);
   width: max-content;
   text-align: center;
@@ -327,6 +327,7 @@ body:not(.page-home) #content h4 {
   text-align: inherit;
 }
 .mug {
+  position: relative;
   display: block;
   width: 116px;
   aspect-ratio: 7 / 6;
@@ -334,11 +335,13 @@ body:not(.page-home) #content h4 {
   margin: 0 auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mug {
-    transition: transform 0.2s ease;
-  }
-  #easter-egg:is(:hover, :focus-visible) .mug {
-    transform: translateY(-3px) rotate(-6deg);
+  .mug::after {
+    content: '';
+    position: absolute;
+    inset: -54% 0 auto;
+    aspect-ratio: 116 / 70;
+    background: url('asset/pour.svg') center / contain no-repeat;
+    pointer-events: none;
   }
 }
 #easter-egg-overlay {
@@ -419,6 +422,10 @@ body:has(#easter-egg-overlay[open]) {
   }
   .mug {
     width: 140px;
+    margin-top: 50px;
+  }
+  .mug::after {
+    mask-image: linear-gradient(transparent, #000 23%);
   }
   .pub-image,
   .pub-image.pub-image-smaller {
