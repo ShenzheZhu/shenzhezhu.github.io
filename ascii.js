@@ -11,7 +11,7 @@ const connectPaint = (() => {
   ];
   const files = [
     'humanly-wordmark.svg',
-    null,
+    'agent.svg',
     'gallery/xia_chen_danqing_1976.jpg',
     'wardrobe/our-legacy-link-belt.jpg',
     'gallery/monet_wheatstacks_1890.jpg',
@@ -37,39 +37,9 @@ const connectPaint = (() => {
         im = belt;
       }
     } else {
-      im = make(920, n === 1 ? 740 : 610);
-      const g = im.getContext('2d');
-      if (n === 1) {
-        for (const [x, y, dir] of [
-          [40, 38, 1],
-          [455, 380, -1],
-        ]) {
-          g.save();
-          g.translate(x, y);
-          if (dir < 0) {
-            g.translate(420, 0);
-            g.scale(-1, 1);
-          }
-          g.fillStyle = '#131313';
-          g.beginPath();
-          g.roundRect(0, 0, 420, 252, 70);
-          g.fill();
-          g.beginPath();
-          g.moveTo(235, 200);
-          g.lineTo(360, 324);
-          g.lineTo(344, 210);
-          g.fill();
-          g.fillStyle = 'white';
-          for (const offset of [150, 270]) {
-            g.beginPath();
-            g.ellipse(offset, 114, 19, 38, 0, 0, Math.PI * 2);
-            g.fill();
-          }
-          g.restore();
-        }
-      }
+      im = make(920, 610);
     }
-    const cols = mini ? [288, 91, 85, 144][n] : [288, 135, 114, 192, 159, 154][n];
+    const cols = mini ? [288, 124, 85, 144][n] : [288, 170, 114, 192, 159, 154][n];
     const lineHeight = n === 0 ? 16 : 19;
     const rows = n === 0 ? 64 : Math.round((cols * im.height * 12) / (im.width * lineHeight));
     const w = cols * 12,
@@ -116,8 +86,10 @@ const connectPaint = (() => {
       if (n === 2) d = Math.min(1, 1.28 * Math.pow(d, 0.83));
       let letter = ' .:-=+*0#%M@'[Math.min(11, Math.round(d * 11))];
       if (n === 0 && d > 0.48) letter = 'humanly*'[(x + 3 * y) % 8];
-      if (n === 1 && d > 0.5) letter = '01+$@#X'[(x + y + r) % 7];
-      if (n === 4) {
+      if (n === 1 && data[j] - data[j + 1] > 45) {
+        g.fillStyle = '#e41b16';
+        letter = '@';
+      } else if (n === 4) {
         letter = '.,·+=*#@'[Math.min(7, Math.round(1 + d * 7 + r * 0.013))];
         g.fillStyle =
           'rgb(' +
