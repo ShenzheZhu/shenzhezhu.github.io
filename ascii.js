@@ -46,6 +46,7 @@ const connectPaint = (() => {
       '#02b4cf', '#ffac00', '#bbce05', '#ff4f9d',
     ];
     const cell = 12;
+    const cursors = [];
     const print = make(138 * cell, 80 * cell);
     const orig = make(print.width, print.height);
     const type = print.getContext('2d');
@@ -63,19 +64,92 @@ const connectPaint = (() => {
       for (let col = 0; col < 6; col++) {
         const ink = inks[(col + 4 * row) % inks.length];
         type.fillStyle = type.strokeStyle = solid.fillStyle = ink;
+        const left = (7 + col * 23) * cell;
+        const top = (3 + row * 20) * cell;
+        // Pivot on the shaft, three characters across and seven down from the tip.
+        cursors.push({ x: left + 3 * cell, y: top + 7 * cell });
         pointer.forEach((line, y) => {
           for (let x = 0; x < line.length; x++) {
             if (line[x] === ' ') continue;
-            const left = (7 + col * 23 + x) * cell;
-            const top = (3 + row * 20 + y) * cell;
-            solid.fillRect(left, top, cell, cell);
-            type.strokeText(line[x], left + cell / 2, top + cell / 2);
-            type.fillText(line[x], left + cell / 2, top + cell / 2);
+            const px = left + x * cell;
+            const py = top + y * cell;
+            solid.fillRect(px, py, cell, cell);
+            type.strokeText(line[x], px + cell / 2, py + cell / 2);
+            type.fillText(line[x], px + cell / 2, py + cell / 2);
           }
         });
       }
     }
-    return { orig, print, lineHeight: cell };
+    return { orig, print, lineHeight: cell, cursors };
+  }
+  function followPointer(canvas, { print, cursors, lineHeight: cell }, restore) {
+    const ctx = canvas.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const angles = cursors.map(() => 0);
+    const restingAngle = Math.atan2(-7, -3);
+    let mouse = null;
+    let frame = 0;
+    let lastTime = 0;
+
+    function draw(time) {
+      frame = 0;
+      const elapsed = lastTime ? time - lastTime : 16;
+      const ease = 1 - Math.exp(-elapsed / 42);
+      lastTime = time;
+      // The canvas uses object-fit: contain. Account for the margins on either side.
+      const box = canvas.getBoundingClientRect();
+      const scale = Math.min(box.width / print.width, box.height / print.height);
+      const mx = mouse && (mouse.clientX - box.left - box.width / 2) / scale + print.width / 2;
+      const my = mouse && (mouse.clientY - box.top - box.height / 2) / scale + print.height / 2;
+      let moving = false;
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      cursors.forEach(({ x, y }, i) => {
+        const target = mouse ? Math.atan2(my - y, mx - x) - restingAngle : 0;
+        const delta = target - angles[i];
+        // Take the short way around, including when crossing the negative X axis.
+        const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+        if (Math.abs(turn) > 0.004) {
+          moving = true;
+          angles[i] += turn * ease;
+        } else angles[i] = target;
+        ctx.save();
+        ctx.scale(canvas.width / print.width, canvas.height / print.height);
+        ctx.translate(x, y);
+        ctx.rotate(angles[i]);
+        // Rotate a crop of the cached print without touching the editor's original.
+        const w = 10 * cell, h = 15 * cell;
+        const dx = -3.5 * cell, dy = -h / 2;
+        ctx.drawImage(print, x + dx, y + dy, w, h, dx, dy, w, h);
+        ctx.restore();
+      });
+      if (moving) frame = requestAnimationFrame(draw);
+      else {
+        lastTime = 0;
+        if (!mouse) restore();
+      }
+    }
+    function aim(event) {
+      if (!motion.matches || event.pointerType !== 'mouse') return;
+      mouse = event.type === 'pointermove' || event.type === 'pointerenter' ? event : null;
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      mouse = null;
+      angles.fill(0);
+      restore();
+    }
+    canvas.onpointerenter = canvas.onpointermove = aim;
+    canvas.onpointerleave = canvas.onpointercancel = aim;
+    motion.addEventListener('change', reset);
+    return () => {
+      cancelAnimationFrame(frame);
+      canvas.onpointerenter = canvas.onpointermove = null;
+      canvas.onpointerleave = canvas.onpointercancel = null;
+      motion.removeEventListener('change', reset);
+    };
   }
   async function renderSubject(n, mini) {
     if (n === 1) return renderAgents();
@@ -350,6 +424,7 @@ const connectPaint = (() => {
     let cur = -1;
     const figure = $('.character');
     let observer;
+    let stopFollowing;
     if (figure) {
       const art = figure.querySelector('canvas');
       const button = figure.querySelector('.print');
@@ -369,12 +444,15 @@ const connectPaint = (() => {
       observer.observe(button);
       async function preview(n) {
         if (n === cur) return;
+        stopFollowing?.();
+        stopFollowing = null;
         cur = n;
-        const { print } = await get(n, true);
+        const subject = await get(n, true);
         if (cur !== n || !art.isConnected) return;
-        currentPrint = print;
+        currentPrint = subject.print;
         button.dataset.paint = n;
         displayPrint();
+        if (subject.cursors) stopFollowing = followPointer(art, subject, displayPrint);
         button.setAttribute('aria-label', 'Open ASCII Paint with ' + names[n]);
       }
       for (const a of document.querySelectorAll('[data-subject]')) {
@@ -390,6 +468,9 @@ const connectPaint = (() => {
     }
     if (first && new URLSearchParams(location.search).has('paint')) open(0);
     first = false;
-    return () => observer?.disconnect();
+    return () => {
+      stopFollowing?.();
+      observer?.disconnect();
+    };
   };
 })();
