@@ -11,7 +11,7 @@ const connectPaint = (() => {
   ];
   const files = [
     'humanly-wordmark.svg',
-    'agent.svg',
+    null,
     'gallery/xia_chen_danqing_1976.jpg',
     'wardrobe/our-legacy-link-belt.jpg',
     'gallery/monet_wheatstacks_1890.jpg',
@@ -24,7 +24,61 @@ const connectPaint = (() => {
     return c;
   };
   const cache = {};
+  function renderAgents() {
+    const pointer = [
+      'x',
+      'xx',
+      'xxx',
+      'xxxx',
+      'xxxxx',
+      'xxxxxx',
+      'xxxxxxx',
+      'xxxxxxxx',
+      'xxxxxxxxx',
+      'xxxxx',
+      'xx xxx',
+      'x  xxx',
+      '    xxx',
+      '     xx',
+    ];
+    const inks = [
+      '#ff3607', '#101010', '#0645fc', '#9543ff', '#009e55',
+      '#02b4cf', '#ffac00', '#bbce05', '#ff4f9d',
+    ];
+    const cell = 12;
+    const print = make(138 * cell, 80 * cell);
+    const orig = make(print.width, print.height);
+    const type = print.getContext('2d');
+    const solid = orig.getContext('2d');
+    for (const ctx of [type, solid]) {
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, print.width, print.height);
+    }
+    type.font = 'bold 22px "Courier New", monospace';
+    type.textBaseline = 'middle';
+    type.textAlign = 'center';
+    type.lineWidth = 1.4;
+    // Use the same character grid for the print and the solid pixels under Reveal.
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 6; col++) {
+        const ink = inks[(col + 4 * row) % inks.length];
+        type.fillStyle = type.strokeStyle = solid.fillStyle = ink;
+        pointer.forEach((line, y) => {
+          for (let x = 0; x < line.length; x++) {
+            if (line[x] === ' ') continue;
+            const left = (7 + col * 23 + x) * cell;
+            const top = (3 + row * 20 + y) * cell;
+            solid.fillRect(left, top, cell, cell);
+            type.strokeText(line[x], left + cell / 2, top + cell / 2);
+            type.fillText(line[x], left + cell / 2, top + cell / 2);
+          }
+        });
+      }
+    }
+    return { orig, print, lineHeight: cell };
+  }
   async function renderSubject(n, mini) {
+    if (n === 1) return renderAgents();
     let im;
     if (files[n]) {
       im = new Image();
@@ -39,7 +93,7 @@ const connectPaint = (() => {
     } else {
       im = make(920, 610);
     }
-    const cols = mini ? [288, 124, 85, 144][n] : [288, 170, 114, 192, 159, 154][n];
+    const cols = mini ? [288, null, 85, 144][n] : [288, null, 114, 192, 159, 154][n];
     const lineHeight = n === 0 ? 16 : 19;
     const rows = n === 0 ? 64 : Math.round((cols * im.height * 12) / (im.width * lineHeight));
     const w = cols * 12,
@@ -86,10 +140,7 @@ const connectPaint = (() => {
       if (n === 2) d = Math.min(1, 1.28 * Math.pow(d, 0.83));
       let letter = ' .:-=+*0#%M@'[Math.min(11, Math.round(d * 11))];
       if (n === 0 && d > 0.48) letter = 'humanly*'[(x + 3 * y) % 8];
-      if (n === 1 && data[j] - data[j + 1] > 45) {
-        g.fillStyle = '#e41b16';
-        letter = '@';
-      } else if (n === 4) {
+      if (n === 4) {
         letter = '.,·+=*#@'[Math.min(7, Math.round(1 + d * 7 + r * 0.013))];
         g.fillStyle =
           'rgb(' +
@@ -107,7 +158,7 @@ const connectPaint = (() => {
     return mini ? { print } : { orig, print, lineHeight };
   }
   function get(n, mini = false) {
-    if (n === 0) mini = false;
+    if (n === 0 || n === 1) mini = false;
     const key = n + ':' + mini;
     if (!cache[key]) cache[key] = renderSubject(n, mini);
     return cache[key];
@@ -307,7 +358,7 @@ const connectPaint = (() => {
         if (!currentPrint || !art.clientWidth) return;
         // Downsample dense prints before they reach a small phone screen.
         const target = Math.round(art.clientWidth * window.devicePixelRatio * 2);
-        const width = cur === 0 || cur === 3 ? Math.min(currentPrint.width, target) : currentPrint.width;
+        const width = cur === 2 ? currentPrint.width : Math.min(currentPrint.width, target);
         art.width = width;
         art.height = Math.round((width * currentPrint.height) / currentPrint.width);
         const context = art.getContext('2d');
