@@ -70,6 +70,7 @@ button:hover,
 
 /* The same small type for the name, navigation and captions. */
 .sheet {
+  position: relative;
   margin-inline: auto;
   max-width: 1980px;
   padding: var(--pad);
@@ -80,8 +81,7 @@ button:hover,
   font: 400 var(--micro) / 1.18 var(--font-body);
   letter-spacing: -0.014em;
 }
-.masthead,
-.spread {
+.masthead {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: var(--gap);
@@ -104,9 +104,6 @@ button:hover,
   outline: none;
   animation: none;
   transition: none;
-}
-.spread {
-  margin-top: clamp(40px, 3.15cqw, 64px);
 }
 .contact {
   color: #666;
@@ -236,15 +233,16 @@ body:not(.page-home) #content h4 {
   background: currentColor;
 }
 .character {
+  align-self: start;
   margin: 0;
+  width: 82%;
   min-width: 0;
-  position: relative;
 }
 .print {
   width: 100%;
   display: block;
   cursor: crosshair;
-  aspect-ratio: 1.38;
+  aspect-ratio: 1.25;
   min-width: 0;
 }
 .print canvas {
@@ -254,6 +252,13 @@ body:not(.page-home) #content h4 {
   object-fit: contain;
 }
 
+/* Follow each object's proportions, with the film just below the pencil. */
+.spread {
+  display: grid;
+  grid-template-columns: 35% 30% 35%;
+  align-items: start;
+  margin-top: min(2.4cqw, 48px);
+}
 .spread > * {
   display: block;
   margin: 0;
@@ -266,36 +271,50 @@ body:not(.page-home) #content h4 {
   width: 100%;
   height: auto;
 }
-.works,
-.launch img,
-.clothes img,
-.heart-art {
-  aspect-ratio: 1600 / 948;
+.painting {
+  grid-column: 1;
+  grid-row: 1;
+}
+.launch {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 92%;
+  margin-top: -10%;
+}
+.clothes {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: 84%;
+  margin-top: 17%;
 }
 .works {
   height: auto;
-}
-.launch img {
-  object-fit: cover;
-}
-.clothes img {
-  object-fit: contain;
+  justify-content: flex-start;
 }
 .works img {
-  height: 100%;
   width: auto;
+  max-height: min(28cqw, 550px);
 }
 .works img:focus-visible {
   outline-offset: -3px;
 }
 .caption {
   display: block;
-  margin-block-start: 0.35em;
+  margin-block-start: 0.21em;
   text-align: start;
   text-wrap: pretty;
 }
 #easter-egg {
-  container-type: inline-size;
+  position: absolute;
+  inset-block-start: var(--pad);
+  inset-inline-end: var(--pad);
+  width: max-content;
+  text-align: center;
+}
+#easter-egg .caption {
+  text-align: inherit;
 }
 .heart-art {
   display: grid;
@@ -306,7 +325,7 @@ body:not(.page-home) #content h4 {
   white-space: pre;
   color: #dc3025;
   font:
-    bold 3.7cqw / 1 'Courier New',
+    bold 7.5px / 1 'Courier New',
     monospace;
   letter-spacing: 0;
   text-align: left;
@@ -355,9 +374,6 @@ body:has(#easter-egg-overlay[open]) {
 }
 
 @container page (max-width: 760px) {
-  .sheet {
-    position: relative;
-  }
   .masthead {
     grid-template-columns: 1fr minmax(max-content, 1.45fr) 1fr;
   }
@@ -386,7 +402,33 @@ body:has(#easter-egg-overlay[open]) {
   }
   .spread {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 28px;
+    gap: 20px var(--gap);
+    margin-top: 7cqw;
+  }
+  /* Reserve space for a portrait and its two-line caption as the art changes. */
+  .painting {
+    min-height: calc(39cqw + 2.6 * var(--micro));
+  }
+  .works img {
+    max-height: 39cqw;
+  }
+  .launch {
+    grid-column: 2;
+    width: 100%;
+    margin-top: 32%;
+  }
+  .clothes {
+    grid-area: 2 / 1;
+    width: 97%;
+    margin-top: 2%;
+  }
+  #easter-egg {
+    position: static;
+    width: 100%;
+    margin-top: 13%;
+  }
+  .heart {
+    font-size: min(1.9cqw, 10px);
   }
   .pub-image,
   .pub-image.pub-image-smaller {
@@ -398,6 +440,17 @@ body:has(#easter-egg-overlay[open]) {
   .masthead,
   .spread {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .spread > *,
+  #easter-egg {
+    grid-area: auto;
+    margin-top: 0;
+  }
+  .painting {
+    min-height: calc(90cqw + 2.6 * var(--micro));
+  }
+  .works img {
+    max-height: 90cqw;
   }
   .contact {
     margin-top: 1.18em;
