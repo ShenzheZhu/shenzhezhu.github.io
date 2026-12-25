@@ -9,7 +9,7 @@
     <button class="print" data-paint="0" aria-label="Open ASCII Paint with the Humanly logo and wordmark"><canvas width="3456" height="1024"></canvas></button>
   </figure>
 </section>
-<section class="spread" aria-label="Gallery, films, wardrobe and writing">
+<section class="spread" aria-label="Gallery, films, wardrobe, writing and illustration">
   <figure class="painting">
     <div class="works gallery-slide">
       <img src="asset/gallery/monet_villas_bordighera_1884.jpg" alt="Claude Monet, Villas at Bordighera, 1884" width="1200" height="984" tabindex="0">
@@ -30,6 +30,10 @@
     <img src="asset/blog/generated-ui.webp" width="1448" height="1086" alt="">
     <span class="caption">On-Demand Generative User Interface</span>
   </a>
+  <button class="mascot" type="button" aria-haspopup="dialog" aria-controls="pose-sheet">
+    <img src="asset/little-eyes-jump.svg" width="512" height="512" alt="">
+    <span class="caption">Little Eyes</span>
+  </button>
   <button class="postcard" type="button" aria-haspopup="dialog" aria-label="Play First One by Humanly Postcards, 1 minute 43 seconds"
     data-film="asset/first-one.mp4">
     <img src="asset/first-one.jpg" alt="" width="1152" height="648">
@@ -41,3 +45,8 @@
     <span class="caption">© Love™ Always® Wins</span>
   </button>
 </section>
+<dialog id="pose-sheet" aria-label="Humanly Little Eyes pose sheet">
+  <button type="button" autofocus>Close ×</button>
+  <img src="asset/little-eyes.svg" width="2100" height="2020"
+    alt="Nine poses of Little Eyes, the Humanly pencil mascot. 01 Wave, 02 Dash, 03 Jump, 04 Scribble, 05 Think, 06 All Done, 07 Read, 08 Hug, 09 Nap.">
+</dialog>

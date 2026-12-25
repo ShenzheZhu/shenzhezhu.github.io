@@ -1,0 +1,37 @@
+<svg id="hm-03-hooray-black" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="512" height="512" color="#000000" fill="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img">
+<title>Humanly · Jump</title>
+<g transform="translate(18 14)">
+<path d="M23.07 29.27Q9.87 29.69 5.37 12.16M43.7 34.49Q58.16 37.36 65.09 24.99" stroke="currentColor" stroke-width="2.48" fill="none"/>
+<g transform="translate(5.42 12.22) rotate(-24) scale(1.03 1.03)">
+<path d="M-1.3 .6C-2.9 -.2 -5.6 -3.1 -5.23 -4.77C-4.86 -6.2 -3.36 -6.15 -2.45 -5L-1.54 -3.87L-1.8 -6.64C-1.92 -8.96 .74 -9.11 1.11 -6.96L1.49 -4.32L2.84 -6.25C4.11 -7.97 6.11 -6.64 5.23 -4.73C4.4 -2.93 2.87 .15 1.15 .67Q-.09 1.15 -1.3 .6Z" fill="currentColor"/>
+</g>
+<g transform="translate(65.04 25.19) rotate(40) scale(1.03 1.03)">
+<path d="M-1.3 .6C-2.9 -.2 -5.6 -3.1 -5.23 -4.77C-4.86 -6.2 -3.36 -6.15 -2.45 -5L-1.54 -3.87L-1.8 -6.64C-1.92 -8.96 .74 -9.11 1.11 -6.96L1.49 -4.32L2.84 -6.25C4.11 -7.97 6.11 -6.64 5.23 -4.73C4.4 -2.93 2.87 .15 1.15 .67Q-.09 1.15 -1.3 .6Z" fill="currentColor"/>
+</g>
+<path d="M25.91 51.43Q27.6 58.87 24.43 65.03M36 42.92Q49.1 45.86 54.93 59.37" stroke="currentColor" stroke-width="2.48" fill="none"/>
+<g transform="translate(24.43 65.03) rotate(-27) scale(-1 1)">
+<path d="M-2.54 .57C-2.24 -1.59 -.61 -2.89 1.55 -2.88C4.56 -2.91 8.26 -1.6 8.59 .78C8.96 3.62 5.43 3.56 2.07 3.53C-.28 3.51 -2.99 3.22 -2.54 .57Z" fill="currentColor"/>
+</g>
+<g transform="translate(55.04 59.31) rotate(-42) scale(1 1)">
+<path d="M-2.54 .57C-2.24 -1.59 -.61 -2.89 1.55 -2.88C4.56 -2.91 8.26 -1.6 8.59 .78C8.96 3.62 5.43 3.56 2.07 3.53C-.28 3.51 -2.99 3.22 -2.54 .57Z" fill="currentColor"/>
+</g>
+<path d="M17.32 8.39l-3.86 -3.37M23.82 4l-1.51 -5.73M30.09 2.3l1.07 -4.42" stroke="currentColor" stroke-width="2.08" fill="none"/>
+<path d="M24.79 77.12Q32.9 76.49 40.92 77.08" stroke="currentColor" stroke-width="1.6" fill="none"/>
+<defs>
+<mask maskUnits="userSpaceOnUse" x="-16" y="-16" width="98" height="98" id="hm-03-hooray-black-main-face">
+<rect x="-16" y="-16" width="98" height="98" fill="#fff"/>
+<g transform="rotate(5 36.88 24.8)">
+<g fill="#000">
+<ellipse cx="32.77" cy="24.8" rx="2.17" ry="3.47"/>
+<ellipse cx="40.99" cy="24.8" rx="2.17" ry="3.47"/>
+</g>
+</g>
+</mask>
+</defs>
+<g transform="rotate(-5 32 32)">
+<g mask="url(#hm-03-hooray-black-main-face)" transform="matrix(0.9997008 0 0 0.9993355 0.0497654 -0.0057046)">
+<path fill-rule="evenodd" d="M3.48 61.72C5.67 53.31 7.01 45.12 8.53 38.82Q8.68 38.09 9.42 37.36L39.97 4.12C42.61 1.28 45.19 -.83 47.46 .81L60.18 13.29C61.85 14.96 61.61 16.31 59.18 19.23L25.51 55.14Q25.21 55.54 24.57 55.87C19.99 58.27 12.5 61.34 6.19 63.6Q3.04 64.87 3.48 61.72ZM8.24 54.58L11.23 41.17L15.14 41.87L15.69 47.57Q15.84 49.07 17.42 48.8L22.45 47.87L23.11 53.47Q19.19 55.45 13.03 57.91Q11.96 54.77 8.24 54.58Z"/>
+</g>
+</g>
+</g>
+</svg>

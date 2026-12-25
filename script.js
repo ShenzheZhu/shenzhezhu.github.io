@@ -128,6 +128,9 @@ let cleanHome;
 function initGallery() {
   const q = (selector) => content.querySelector(selector);
   const disconnectPaint = connectPaint();
+  const sheet = q('#pose-sheet');
+  q('.mascot').onclick = () => sheet.showModal();
+  sheet.onclick = () => sheet.close();
   const note = document.getElementById('easter-egg-overlay');
   q('#easter-egg').onclick = () => note.showModal();
   note.onclick = () => note.close();
