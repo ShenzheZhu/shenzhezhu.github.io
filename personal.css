@@ -368,12 +368,19 @@ body:has(#easter-egg-overlay[open]) {
   overflow: hidden;
 }
 
-@container page (max-width: 760px) {
+@container page (max-width: 768px) {
   .masthead {
-    grid-template-columns: 1fr minmax(max-content, 1.45fr) 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mark {
+    margin-bottom: 0;
+    min-height: clamp(40px, 13cqw, 56px);
   }
   .masthead nav a {
-    padding-block: 0.28em;
+    padding-block: 6px;
+  }
+  .sheet main {
+    margin-top: 22px;
   }
   .opening {
     display: block;
@@ -381,47 +388,39 @@ body:has(#easter-egg-overlay[open]) {
   .character {
     position: absolute;
     inset-inline-end: var(--pad);
-    inset-block-start: var(--pad);
-    width: min(calc((100% - 210px) / 2), 160px);
+    inset-block-start: 8px;
+    width: min(44cqw, 178px);
   }
   .print {
-    height: 136px;
+    height: min(14cqw, 54px);
     aspect-ratio: auto;
   }
-  .character:has([data-paint="0"]) {
-    inset-block-start: 6px;
-    width: min(47%, 200px, 100% - 184px);
-  }
-  .print[data-paint="0"] {
-    height: auto;
-  }
   .sentence {
-    font-size: min(8.94cqw, 60px);
+    font-size: min(11cqw, 65px);
     line-height: 1.05;
   }
   .sentence a {
     white-space: normal;
   }
   .spread {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px var(--gap);
-    margin-top: 7cqw;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 540px;
+    gap: clamp(26px, 7cqw, 40px);
+    margin-top: clamp(26px, 7cqw, 40px);
   }
-  .painting {
-    grid-row: 1;
+  .spread > * {
+    grid-area: auto;
+    margin: 0;
+    width: 100%;
   }
   .clothes {
-    margin-top: -15%;
-    width: 92%;
+    width: 84%;
   }
   .generated-ui {
-    grid-area: 3 / 2;
     width: 78%;
-    margin-top: 0;
   }
   #easter-egg {
     position: static;
-    grid-area: 2 / 1;
     width: 100%;
   }
   .heart {
@@ -434,21 +433,8 @@ body:has(#easter-egg-overlay[open]) {
   }
 }
 @container page (max-width: 310px) {
-  .masthead,
-  .spread {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .spread > *,
-  #easter-egg {
-    grid-area: auto;
-    margin-top: 0;
-  }
   .contact {
-    margin-top: 1.18em;
     overflow-wrap: anywhere;
-  }
-  .character {
-    width: 38%;
   }
 }
 /* Interactive prints */
@@ -550,7 +536,7 @@ body:has(#paint[open]) {
 #hint {
   text-align: end;
 }
-@container page (max-width: 760px) {
+@container page (max-width: 768px) {
   .studio .tools {
     gap: 6px 10px;
     padding-block: 5px;
