@@ -275,8 +275,20 @@ body:not(.page-home) #content h4 {
   grid-row: 1 / span 2;
 }
 .launch {
+  position: relative;
   grid-column: 2;
   grid-row: 1;
+}
+.launch video {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+}
+.launch.is-playing video {
+  opacity: 1;
 }
 .clothes {
   grid-column: 2;

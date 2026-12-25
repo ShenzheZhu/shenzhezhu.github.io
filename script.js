@@ -134,7 +134,24 @@ function initGallery() {
   const film = document.getElementById('film');
   const video = film.querySelector('video');
   const fallback = film.querySelector('.fallback');
-  q('.launch').onclick = () => {
+  const launch = q('.launch');
+  const preview = launch.querySelector('video');
+  function stopPreview() {
+    launch.classList.remove('is-playing');
+    preview.pause();
+    if (preview.currentTime) preview.currentTime = 0;
+  }
+  launch.onpointerenter = (event) => {
+    if (event.pointerType !== 'mouse' || film.open) return;
+    preview.play().catch(() => {
+      if (preview.paused) launch.classList.remove('is-playing');
+    });
+  };
+  preview.onplaying = () => launch.classList.toggle('is-playing', !preview.paused);
+  launch.onpointerleave = stopPreview;
+  launch.onpointercancel = stopPreview;
+  launch.onclick = () => {
+    stopPreview();
     film.showModal();
     if (!video.hasAttribute('src')) video.src = video.dataset.file;
     if (video.ended) video.currentTime = 0;
@@ -151,6 +168,7 @@ function initGallery() {
   };
   film.onclose = () => video.pause();
   cleanHome = () => {
+    stopPreview();
     disconnectPaint();
     if (film.open) film.close();
     if (note.open) note.close();
