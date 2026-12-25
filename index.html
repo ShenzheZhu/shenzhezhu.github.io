@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shenzhe Zhu</title>
   <meta name="description"
     content="Shenzhe Zhu, a first-year Ph.D. student at UT Austin’s School of Information, studies how to make AI agents accessible to everyone and preserve human authenticity." />
@@ -12,66 +10,80 @@
   <meta name="keywords"
     content="Shenzhe Zhu, AI, Machine Learning, UT Austin, Stanford HAI, Vector Institute, LLM, Computer Science, UofT" />
 
-  <link rel="stylesheet" href="style.css?v=research-interests" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='white'/%3E%3C/svg%3E">
-  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="personal.css">
 </head>
-
-<body>
-  <a href="#content" class="skip-link">Skip to content</a>
-  <!-- Mobile top bar -->
-  <div class="mobile-header">
-    <a class="mobile-header-name" href="#" data-page="home">Shenzhe Zhu</a>
-    <button class="mobile-menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">Menu</button>
-  </div>
-
-  <div class="container">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <h1><a href="#" data-page="home">Shenzhe Zhu</a></h1>
-      </div>
-
-      <div class="sidebar-info">
-        <a href="https://www.linkedin.com/in/shenzhezhu0531/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://github.com/ShenzheZhu" target="_blank" rel="noopener noreferrer">Github</a>
-        <a href="https://scholar.google.com/citations?user=WBZCniUAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-      </div>
-
-      <nav>
-        <ol class="nav-index">
-          <li><a href="#about" data-page="about">About Me</a></li>
-          <li><a href="#publications" data-page="publications">Publications</a></li>
-          <li><a href="#blog" data-page="blog">Blogs</a></li>
-          <li><a href="#misc" data-page="misc">Misc.</a></li>
-          <li><a href="wardrobe.html#all-brands" target="_blank" rel="noopener">Wardrobe</a></li>
-        </ol>
+<body class="page-home">
+  <a class="skip-link" href="#content" onclick="event.preventDefault(); document.querySelector('main').focus()">Skip to content</a>
+  <div class="sheet">
+    <header class="masthead cols">
+      <a class="mark" href="#" data-page="home" aria-label="Shenzhe Zhu, home">Shenzhe Zhu</a>
+      <div class="city">Austin, TX <time id="local-time"></time></div>
+      <button class="menu" aria-expanded="false" aria-controls="sections">Menu</button>
+      <nav id="sections" aria-label="Sections">
+        <div><a href="#about" data-page="about">About</a><a href="#publications" data-page="publications">Publications</a></div>
+        <div><a href="#blog" data-page="blog">Blog</a><a href="#misc" data-page="misc">Misc.</a><a href="wardrobe.html#all-brands" target="_blank" rel="noopener">Wardrobe<span class="ne">↗</span></a></div>
       </nav>
-      <footer class="site-footer site-footer--sidebar"><span id="easter-egg" style="cursor: pointer">&copy; Love&trade; Always&reg; Wins</span></footer>
-    </aside>
-
-    <main id="content">
-      <!-- Content will load here -->
-    </main>
+      <a class="email" href="mailto:shenzhe@utexas.edu">shenzhe@utexas.edu<span class="ne">↗</span></a>
+    </header>
+    <main tabindex="-1" id="content"></main>
+    <footer class="cols">
+      <a href="#">Shenzhe Zhu</a>
+      <a href="mailto:shenzhe@utexas.edu">shenzhe@utexas.edu<span class="ne">↗</span></a>
+      <div><a href="https://www.linkedin.com/in/shenzhezhu0531/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ShenzheZhu" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=WBZCniUAAAAJ" target="_blank" rel="noopener">Scholar</a></div>
+      <button id="btn-top">Top ↑</button>
+    </footer>
   </div>
-
-  <!-- Mobile bottom bar -->
-  <div class="mobile-footer">
-    <button class="mobile-footer-btn" id="btn-top">Top</button>
-    <button class="mobile-footer-btn" id="btn-top-right">Top</button>
-  </div>
-
-  <!-- Easter Egg -->
-  <div id="easter-egg-overlay" class="easter-egg-overlay">
+  <dialog id="easter-egg-overlay" aria-label="Remember to drink water">
     <span class="easter-egg-text">nothing here<br>remember to drink water</span>
-  </div>
-
-  <!-- Lightbox Modal -->
+  </dialog>
   <div id="image-modal" class="modal" role="dialog" aria-modal="true" aria-label="Image preview" tabindex="-1">
     <button class="modal-close" id="modal-close" aria-label="Close image preview">Close</button>
     <img class="modal-content" id="modal-img" alt="">
   </div>
-
-  <script src="script.js?v=revalidate-pages"></script>
+  <dialog id="film" aria-label="Humanly launch video">
+    <div class="screen">
+      <div class="film-header"><span>Humanly launch video</span><button type="button" id="close-film" autofocus>Close ×</button></div>
+      <video controls playsinline preload="none" poster="asset/film-cover.jpg" aria-label="Humanly launch video" data-file="asset/humanly-launch.mp4"></video>
+      <p hidden class="fallback"><a href="asset/humanly-launch.mp4">Open video ↗</a></p>
+    </div>
+  </dialog>
+  <dialog id="paint" aria-labelledby="paint-title">
+    <div class="studio">
+      <header class="tools">
+        <h2 id="paint-title">ASCII Paint</h2>
+        <div class="sources" aria-label="Choose subject">
+          <button data-source="0" aria-pressed="true">Pencil</button>
+          <button data-source="1">Agents</button>
+          <button data-source="2">Portrait</button>
+          <button data-source="3">ASICS</button>
+          <button data-source="4">Monet</button>
+          <button data-source="5">Blank</button>
+        </div>
+        <button id="exit-art">Close ×</button>
+      </header>
+      <div class="workspace">
+        <canvas id="paper" aria-label="Paint here. Drag to draw on the print."></canvas>
+        <div id="brush" hidden></div>
+      </div>
+      <div class="art-title">
+        <span id="print-name"></span><span id="hint">Drag to reveal the photograph.</span>
+      </div>
+      <footer class="tools">
+        <div class="modes">
+          <button data-mode="photo">Reveal</button>
+          <button data-mode="type">Draw</button>
+          <button data-mode="erase">Erase</button>
+        </div>
+        <label>Brush<input type="range" id="brush-size" min="1" max="14" step="1" value="6"></label>
+        <div class="edit"><button id="undo" disabled>Undo</button><button id="reset-art">Reset</button><button id="save-art">Save PNG ↓</button></div>
+      </footer>
+    </div>
+  </dialog>
+  <script src="ascii.js"></script>
+  <script src="script.js"></script>
 </body>
-
 </html>

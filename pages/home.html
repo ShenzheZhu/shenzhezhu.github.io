@@ -1,20 +1,82 @@
-<div class="home-page">
-  <figure class="home-figure home-gallery" data-interval="2500">
-    <div class="gallery-stack">
-      <div class="gallery-track">
-        <div class="gallery-slide" data-caption='Claude Monet, <em>Wheatstacks</em>, 1890.'>
-          <img src="asset/gallery/monet_wheatstacks_1890.jpg" alt="Claude Monet, Wheatstacks, 1890" />
-        </div>
-        <div class="gallery-slide" data-caption='Claude Monet, <em>Villas at Bordighera</em>, 1884.'>
-          <img src="asset/gallery/monet_villas_bordighera_1884.jpg" alt="Claude Monet, Villas at Bordighera, 1884" />
-        </div>
-        <div class="gallery-slide" data-caption='Baoyuan Xia, <em>Portrait of Danqing Chen (Young)</em>, 1976.'>
-          <img src="asset/gallery/xia_chen_danqing_1976.jpg" alt="Baoyuan Xia, Portrait of Danqing Chen (Young), 1976" />
-        </div>
-      </div>
-    </div>
-    <figcaption class="gallery-caption">
-      Claude Monet, <em>Wheatstacks</em>, 1890.
+<section class="opening">
+  <h1 class="sentence">
+    <a data-subject="0" href="https://writehumanly.net/" rel="noopener" target="_blank">I design <span class="wordmark">humanly<i aria-hidden="true"></i></span>,</a>
+    <a data-subject="1" href="#publications">study AI agents,</a>
+    <a data-subject="2" href="blog/gallery.html">write about art,</a>
+    <a data-subject="3" href="wardrobe.html#all-brands" target="_blank" rel="noopener">and catalog my clothes.</a>
+  </h1>
+  <figure class="character">
+    <button class="print" data-paint="0" aria-label="Open ASCII Paint with the Humanly pencil"><canvas width="1050" height="1140"></canvas></button>
+    <figcaption>
+      <button class="to-paint" data-paint="0">ASCII Paint<span class="ne">↗</span></button>
+      <span class="folio"><button aria-label="Previous print" class="prev-print">←</button><span class="count">01 / 04</span><button aria-label="Next print" class="next-print">→</button></span>
     </figcaption>
   </figure>
+</section>
+<section class="spread" aria-label="Gallery, launch video and wardrobe">
+  <div class="painting">
+    <div class="works gallery-slide"></div>
+    <div class="art-meta">
+      <a class="caption" href="blog/gallery.html"><span class="gallery-desc"></span></a>
+      <div class="transport">
+        <button class="previous" aria-label="Previous artwork">←</button>
+        <button class="next" aria-label="Next artwork">→</button>
+        <button class="play" aria-label="Pause slideshow"></button>
+      </div>
+    </div>
+  </div>
+  <div class="reel">
+    <button class="launch" type="button" aria-label="Play Humanly launch video, 1 minute 32 seconds" aria-haspopup="dialog">
+      <img src="asset/film-cover.jpg" alt="" width="1000" height="562">
+      <span class="caption"><span class="film-name"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1 11 7 1 13Z" fill="currentColor"/></svg>Humanly launch video</span><small>01:32</small></span>
+    </button>
+    <button id="easter-egg" type="button" aria-label="© Love™ Always® Wins">
+      <span class="heart" aria-hidden="true">   .+xxx+.     .+xxx+.
+ .+xxxxxxx+. .+xxxxxxx+.
+ +xxxxxxxxxxxxxxxxxxxxx+
+ xxxxxxxxxxxxxxxxxxxxxxx
+ +xxxxxxxxxxxxxxxxxxxxx+
+  +xxxxxxxxxxxxxxxxxxx+
+   +xxxxxxxxxxxxxxxxx+
+    .xxxxxxxxxxxxxxx.
+      +xxxxxxxxxxx+
+        +xxxxxxx+
+          +xxx+
+            +</span>
+      <span>© Love™ Always® Wins</span>
+    </button>
+  </div>
+  <div class="detail">
+    <a class="clothes" href="wardrobe.html#shoes" target="_blank" rel="noopener">
+      <img src="asset/wardrobe/issey-miyake-asics-hyper-taping.jpg" width="1000" height="470" alt="Black Issey Miyake × ASICS Hyper Taping shoe">
+      <div class="caption">Wardrobe<span class="ne">↗</span><small>Issey Miyake × ASICS</small></div>
+    </a>
+    <a class="note" href="blog/gallery.html">
+      <span>“At close range, a small patch can look noisy, almost messy. From a distance, everything falls into place.”</span>
+      <div class="caption">A Small Gallery of Looking<span class="ne">↗</span><small>April 19, 2026</small></div>
+    </a>
+  </div>
+</section>
+<div class="library cols">
+  <div class="byline"><a href="#about">About me<span class="ne">↗</span></a>
+    <p>I’m a first-year Ph.D. student at UT Austin’s iSchool and the team lead at Humanly.</p>
+  </div>
+  <section>
+    <a class="category" href="#publications">Research<span>↗</span></a>
+    <a href="https://arxiv.org/abs/2607.21758" target="_blank" rel="noopener"><span>Humanly</span><small>2026</small></a>
+    <a href="https://arxiv.org/abs/2604.08567" target="_blank" rel="noopener"><span>Multi-User LLM Agents</span><small>2026</small></a>
+    <a href="https://arxiv.org/abs/2506.00073" target="_blank" rel="noopener"><span>A2A-NT</span><small>2025</small></a>
+  </section>
+  <section>
+    <a class="category" href="#blog">Writing<span>↗</span></a>
+    <a href="blog/cyber-wardrobe.html"><span>Wardrobe</span><small>Nov</small></a>
+    <a href="blog/interfaces-on-demand.html"><span>On-Demand Generative User Interface</span><small>May</small></a>
+    <a href="blog/gallery.html"><span>A Small Gallery of Looking</span><small>Apr</small></a>
+  </section>
+  <section>
+    <a class="category" href="#misc">Experience<span>↗</span></a>
+    <a href="https://writehumanly.net/" target="_blank" rel="noopener"><span>Humanly</span><small>Now</small></a>
+    <a href="https://hai.stanford.edu/" target="_blank" rel="noopener"><span>Stanford HAI</span><small>2026</small></a>
+    <a href="https://vectorinstitute.ai/" target="_blank" rel="noopener"><span>Vector Institute</span><small>2025</small></a>
+  </section>
 </div>
