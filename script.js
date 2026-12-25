@@ -128,9 +128,8 @@ let cleanHome;
 function initGallery() {
   const q = (selector) => content.querySelector(selector);
   const disconnectPaint = connectPaint();
-  const heart = q('#easter-egg');
   const note = document.getElementById('easter-egg-overlay');
-  heart.onclick = () => note.showModal();
+  q('#easter-egg').onclick = () => note.showModal();
   note.onclick = () => note.close();
   const film = document.getElementById('film');
   const video = film.querySelector('video');

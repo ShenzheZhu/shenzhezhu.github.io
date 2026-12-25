@@ -16,6 +16,7 @@ const connectPaint = (() => {
     'wardrobe/our-legacy-link-belt.jpg',
     'gallery/monet_wheatstacks_1890.jpg',
     null,
+    'stussy-mug.png',
   ];
   const make = (w, h) => {
     const c = document.createElement('canvas');
@@ -30,11 +31,12 @@ const connectPaint = (() => {
       im = new Image();
       im.src = 'asset/' + files[n];
       await im.decode();
-      if (n === 3) {
-        // Exclude the white margins of the portrait-format wardrobe photo.
-        const belt = make(424, 306);
-        belt.getContext('2d').drawImage(im, -44, -208);
-        im = belt;
+      if (n === 3 || n === 6) {
+        // Exclude the white margins around the belt and mug.
+        const [x, y, width, height] = n === 3 ? [44, 208, 424, 306] : [48, 98, 252, 216];
+        const crop = make(width, height);
+        crop.getContext('2d').drawImage(im, -x, -y);
+        im = crop;
       }
     } else {
       im = make(920, n === 1 ? 740 : 610);
@@ -69,7 +71,7 @@ const connectPaint = (() => {
         }
       }
     }
-    const cols = mini ? [288, 91, 85, 144][n] : [288, 135, 114, 192, 159, 154][n];
+    const cols = mini ? [288, 91, 85, 144][n] : [288, 135, 114, 192, 159, 154, 92][n];
     const lineHeight = n === 0 ? 16 : 19;
     const rows = n === 0 ? 64 : Math.round((cols * im.height * 12) / (im.width * lineHeight));
     const w = cols * 12,
@@ -114,10 +116,13 @@ const connectPaint = (() => {
       // Invert the ivory belt's narrow tonal range, leaving the white background blank.
       if (n === 3) d = Math.max(0, Math.min(1, (lum - 0.64) * 3.4));
       if (n === 2) d = Math.min(1, 1.28 * Math.pow(d, 0.83));
+      if (n === 6) d = Math.min(1, d * 2.3);
       let letter = ' .:-=+*0#%M@'[Math.min(11, Math.round(d * 11))];
       if (n === 0 && d > 0.48) letter = 'humanly*'[(x + 3 * y) % 8];
       if (n === 1 && d > 0.5) letter = '01+$@#X'[(x + y + r) % 7];
-      if (n === 4) {
+      if (n === 6 && data[j] - data[j + 1] > 35) {
+        g.fillStyle = '#df2019';
+      } else if (n === 4) {
         letter = '.,·+=*#@'[Math.min(7, Math.round(1 + d * 7 + r * 0.013))];
         g.fillStyle =
           'rgb(' +
@@ -325,6 +330,12 @@ const connectPaint = (() => {
   let first = true;
   return function () {
     let cur = -1;
+    const mug = $('.mug');
+    get(6).then(({ print }) => {
+      const context = mug.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(print, 0, 0, mug.width, mug.height);
+    });
     const figure = $('.character');
     let observer;
     if (figure) {

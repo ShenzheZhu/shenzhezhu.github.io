@@ -311,40 +311,18 @@ body:not(.page-home) #content h4 {
 #easter-egg .caption {
   text-align: inherit;
 }
-.heart-art {
-  display: grid;
-  place-items: center;
-}
-.heart {
+.mug {
   display: block;
-  white-space: pre;
-  color: #dc3025;
-  font:
-    bold 7.5px / 1 'Courier New',
-    monospace;
-  letter-spacing: 0;
-  text-align: left;
-  transform-origin: center;
+  width: 116px;
+  height: auto;
+  margin: 0 auto;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #easter-egg:is(:hover, :focus-visible) .heart {
-    animation: pulse 1.25s infinite;
+  .mug {
+    transition: transform 0.2s ease;
   }
-  @keyframes pulse {
-    0%,
-    45%,
-    100% {
-      transform: scale(1);
-    }
-    12% {
-      transform: scale(1.085);
-    }
-    24% {
-      transform: scale(0.98);
-    }
-    35% {
-      transform: scale(1.06);
-    }
+  #easter-egg:is(:hover, :focus-visible) .mug {
+    transform: translateY(-3px) rotate(-6deg);
   }
 }
 #easter-egg-overlay {
@@ -423,8 +401,8 @@ body:has(#easter-egg-overlay[open]) {
     position: static;
     width: 100%;
   }
-  .heart {
-    font-size: min(1.9cqw, 10px);
+  .mug {
+    width: 140px;
   }
   .pub-image,
   .pub-image.pub-image-smaller {
