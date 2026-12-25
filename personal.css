@@ -216,7 +216,7 @@ body:not(.page-home) #content h4 {
   flex-direction: column;
   align-items: start;
   pointer-events: none;
-  font-size: min(6.25cqw, 123px);
+  font-size: min(5.58cqw, 110px);
   line-height: 1.005;
   letter-spacing: -0.052em;
   font-weight: 400;
@@ -237,7 +237,6 @@ body:not(.page-home) #content h4 {
 .print {
   width: 100%;
   display: block;
-  /* Keep tall ASCII subjects clear of the raised film cover. */
   aspect-ratio: 2.35;
   min-width: 0;
 }
@@ -251,10 +250,11 @@ body:not(.page-home) #content h4 {
   object-fit: contain;
 }
 
-/* Follow each object's proportions, with the film just below the pencil. */
+/* The painting spans the two smaller works beside it. */
 .spread {
   display: grid;
-  grid-template-columns: 35% 30% 35%;
+  grid-template-columns: 35% 24% 1fr;
+  gap: var(--gap) 4%;
   align-items: start;
   margin-top: min(2.4cqw, 48px);
 }
@@ -272,21 +272,16 @@ body:not(.page-home) #content h4 {
 }
 .painting {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 1 / span 2;
 }
 .launch {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 1;
-  justify-self: end;
-  width: 92%;
-  margin-top: -10%;
 }
 .clothes {
   grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
-  width: 84%;
-  margin-top: 17%;
+  grid-row: 2;
+  width: 86%;
 }
 .works {
   height: auto;
@@ -389,7 +384,7 @@ body:has(#easter-egg-overlay[open]) {
   }
   .character:has([data-paint="0"]) {
     inset-block-start: 6px;
-    width: min(47%, 200px, 100% - 170px);
+    width: min(47%, 200px, 100% - 184px);
   }
   .print[data-paint="0"] {
     height: auto;
@@ -406,20 +401,17 @@ body:has(#easter-egg-overlay[open]) {
     gap: 20px var(--gap);
     margin-top: 7cqw;
   }
-  .launch {
-    grid-column: 2;
-    width: 100%;
-    margin-top: 32%;
+  .painting {
+    grid-row: 1;
   }
   .clothes {
-    grid-area: 2 / 1;
-    width: 97%;
-    margin-top: 2%;
+    margin-top: -15%;
+    width: 92%;
   }
   #easter-egg {
     position: static;
+    grid-area: 2 / 1;
     width: 100%;
-    margin-top: 13%;
   }
   .heart {
     font-size: min(1.9cqw, 10px);
