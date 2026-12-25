@@ -124,15 +124,53 @@ function groupPublicationsByYear() {
   container.removeChild(placeholder);
 }
 
+// A touch can preview a work without following its link on release.
+function onHold(element, start, stop) {
+  let timer;
+  let held = false;
+  element.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary) return;
+    held = false;
+    if (event.pointerType === 'mouse') return;
+    timer = setTimeout(() => {
+      if (!element.isConnected) return;
+      held = true;
+      element.classList.add('is-held');
+      start?.();
+    }, 260);
+  });
+  function finish(event) {
+    if (!event.isPrimary) return;
+    clearTimeout(timer);
+    if (!held) return;
+    element.classList.remove('is-held');
+    stop?.();
+  }
+  element.addEventListener('pointerup', finish);
+  element.addEventListener('pointercancel', finish);
+  element.addEventListener('contextmenu', (event) => {
+    if (held) event.preventDefault();
+  });
+  element.addEventListener('click', (event) => {
+    if (held && event.detail) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    held = false;
+  }, true);
+}
+
 let cleanHome;
 function initGallery() {
   const q = (selector) => content.querySelector(selector);
-  const disconnectPrint = connectPrint();
+  const disconnectPrint = connectPrint(onHold);
   const sheet = q('#pose-sheet');
   q('.mascot').onclick = () => sheet.showModal();
   sheet.onclick = () => sheet.close();
   const note = document.getElementById('easter-egg-overlay');
-  q('#easter-egg').onclick = () => note.showModal();
+  const mug = q('#easter-egg');
+  onHold(mug);
+  mug.onclick = () => note.showModal();
   note.onclick = () => note.close();
   const film = document.getElementById('film');
   const video = film.querySelector('video');
@@ -146,11 +184,15 @@ function initGallery() {
   }
   for (const tile of tiles) {
     const preview = tile.querySelector('video');
-    tile.onpointerenter = (event) => {
-      if (event.pointerType !== 'mouse' || film.open) return;
+    function playPreview() {
+      if (film.open) return;
       preview.play().catch(() => {
         if (preview.paused) tile.classList.remove('is-playing');
       });
+    }
+    onHold(tile, playPreview, () => stopPreview(tile));
+    tile.onpointerenter = (event) => {
+      if (event.pointerType === 'mouse') playPreview();
     };
     preview.onplaying = () => tile.classList.toggle('is-playing', !preview.paused);
     tile.onpointerleave = tile.onpointercancel = () => stopPreview(tile);

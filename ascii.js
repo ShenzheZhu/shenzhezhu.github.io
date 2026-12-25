@@ -121,7 +121,7 @@ const connectPrint = (() => {
       }
     }
     function aim(event) {
-      if (!motion.matches || event.pointerType !== 'mouse') return;
+      if (!motion.matches || !event.isPrimary) return;
       mouse = event.type === 'pointermove' || event.type === 'pointerenter' ? event : null;
       if (!frame) frame = requestAnimationFrame(draw);
     }
@@ -259,7 +259,7 @@ const connectPrint = (() => {
       },
     };
   }
-  return function () {
+  return function (onHold) {
     let cur = -1;
     const display = $('.print');
     const art = display.querySelector('canvas');
@@ -305,7 +305,10 @@ const connectPrint = (() => {
       a.onpointerenter = (e) => {
         if (e.pointerType === 'mouse') preview(Number(a.dataset.subject));
       };
-      a.onfocus = () => preview(Number(a.dataset.subject));
+      a.onfocus = () => {
+        if (a.matches(':focus-visible')) preview(Number(a.dataset.subject));
+      };
+      onHold(a, () => preview(Number(a.dataset.subject)), () => preview(1));
     }
     preview(Number(display.dataset.print));
     return () => {

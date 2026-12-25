@@ -227,8 +227,21 @@ body:not(.page-home) #content h4 {
   transition: color 0.15s;
 }
 .sentence a:hover,
-.sentence a:focus-visible {
+.sentence a:focus-visible,
+.sentence a.is-held {
   color: #707070;
+}
+@media (any-pointer: coarse) {
+  .sentence a,
+  [data-film],
+  #easter-egg {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+.print[data-print="1"] canvas {
+  touch-action: pan-y pinch-zoom;
 }
 .character {
   margin: 0;
@@ -451,12 +464,10 @@ body:has(#pose-sheet[open]) {
     transform-origin: 63% 10%;
     transition: transform 0.2s ease;
   }
-  #easter-egg:is(:hover, :focus-visible) .mug {
+  #easter-egg:is(:hover, :focus-visible, .is-held) .mug {
     transform: translateY(-3px) rotate(-6deg);
   }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  #easter-egg:hover .mug::after {
+  #easter-egg:is(:hover, .is-held) .mug::after {
     content: '';
     position: absolute;
     inset: -54% 0 auto;
@@ -475,6 +486,14 @@ body:has(#pose-sheet[open]) {
     to {
       clip-path: inset(0);
     }
+  }
+}
+@media (hover: none) {
+  #easter-egg:not(.is-held) .mug {
+    transform: none;
+  }
+  #easter-egg:not(.is-held) .mug::after {
+    content: none;
   }
 }
 #easter-egg-overlay {
@@ -498,6 +517,18 @@ body:has(#easter-egg-overlay[open]) {
   overflow: hidden;
 }
 
+/* Keep the larger tap targets when a phone rotates into the wide layout. */
+@media (pointer: coarse), (max-width: 768px) {
+  .mark {
+    padding-block: 8px;
+    margin: -8px 0 6px;
+  }
+  .masthead nav a {
+    min-width: 88%;
+    min-height: 32px;
+    padding-block: 8px;
+  }
+}
 @container page (max-width: 768px) {
   .sheet {
     --micro: clamp(13px, 3.4cqw, 14px);
@@ -507,15 +538,6 @@ body:has(#easter-egg-overlay[open]) {
   .masthead {
     grid-template-columns: 27% 31% 1fr;
     column-gap: 2%;
-  }
-  .mark {
-    padding-block: 8px;
-    margin: -8px 0 6px;
-  }
-  .masthead nav a {
-    min-width: 88%;
-    min-height: 32px;
-    padding-block: 8px;
   }
   #easter-egg {
     inset-block-start: calc(var(--pad) + 40px);
@@ -597,7 +619,6 @@ body:has(#easter-egg-overlay[open]) {
   .clothes,
   .mascot {
     width: 100%;
-    overflow-wrap: anywhere;
   }
   .caption {
     overflow-wrap: anywhere;
