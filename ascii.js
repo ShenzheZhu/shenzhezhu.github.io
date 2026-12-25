@@ -306,6 +306,7 @@ const connectPrint = (() => {
   return function (onHold) {
     let cur = -1;
     const display = $('.print');
+    const subjects = document.querySelectorAll('.sentence [data-subject]');
     const art = display.querySelector('canvas');
     const order = [1, 0, 2, 3];
     const events = new AbortController();
@@ -384,6 +385,10 @@ const connectPrint = (() => {
       if (currentPrint && mobileMotion.matches) display.animate({ opacity: [0.35, 1] }, 180);
       currentPrint = subject.print;
       display.dataset.print = n;
+      for (const link of subjects) {
+        if (Number(link.dataset.subject) === n) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
       displayPrint();
       if (subject.cursors) stopFollowing = followPointer(art, subject, displayPrint);
       display.setAttribute('aria-label', names[n]);
@@ -398,7 +403,7 @@ const connectPrint = (() => {
         }
       }
     }
-    for (const a of document.querySelectorAll('[data-subject]')) {
+    for (const a of subjects) {
       a.onpointerenter = (e) => {
         if (mouseHover(e)) preview(Number(a.dataset.subject));
       };

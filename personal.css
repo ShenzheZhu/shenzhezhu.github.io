@@ -224,11 +224,10 @@ body:not(.page-home) #content h4 {
 .sentence a {
   white-space: nowrap;
   pointer-events: auto;
+  color: var(--swatch-1);
   transition: color 0.15s;
 }
-.sentence a:hover,
-.sentence a:focus-visible,
-.sentence a.is-held {
+.sentence a[aria-current="true"] {
   color: #707070;
 }
 @media (any-pointer: coarse) {
