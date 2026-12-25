@@ -94,7 +94,7 @@ const connectPrint = (() => {
         if (!homeVisible() || box.bottom < 0 || box.top > innerHeight) return;
         glance = performance.now();
         if (!frame) frame = requestAnimationFrame(draw);
-      }, 5600);
+      }, 2050);
     }
 
     function draw(time) {
@@ -307,13 +307,63 @@ const connectPrint = (() => {
     let cur = -1;
     const display = $('.print');
     const art = display.querySelector('canvas');
+    const order = [1, 0, 2, 3];
+    const events = new AbortController();
+    const options = { passive: true, signal: events.signal };
+    let inView = false;
+    let touching = false;
+    let start;
+    let timer;
+    let request = 0;
     let stopFollowing;
     let currentPrint;
     let pencil;
+
+    function step(direction) {
+      preview(order[(order.indexOf(cur) + direction + order.length) % order.length]);
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!mobileMotion.matches || !inView || touching || !homeVisible()) return;
+      timer = setTimeout(() => step(1), 4000);
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    });
+    visibility.observe(display);
+    const overlays = new MutationObserver(schedule);
+    for (const modal of document.querySelectorAll('dialog, .modal')) {
+      overlays.observe(modal, { attributeFilter: ['open', 'class'] });
+    }
+    document.addEventListener('visibilitychange', schedule, options);
+    mobileMotion.addEventListener('change', schedule, options);
+
+    // A finger anywhere steers the cursors. Only swipes starting on the print
+    // change subjects, leaving ordinary page scrolling and pinch zoom alone.
+    window.addEventListener('touchstart', (event) => {
+      touching = true;
+      clearTimeout(timer);
+      start = event.touches.length === 1 && display.contains(event.target) ? event.touches[0] : null;
+    }, options);
+    function finishTouch(event) {
+      touching = event.touches.length > 0;
+      if (start && event.type === 'touchend') {
+        const end = event.changedTouches[0];
+        const dx = end.clientX - start.clientX;
+        const dy = end.clientY - start.clientY;
+        if (Math.abs(dx) > Math.max(24, Math.abs(dy) * 1.5)) step(dx < 0 ? 1 : -1);
+      }
+      start = null;
+      schedule();
+    }
+    window.addEventListener('touchend', finishTouch, options);
+    window.addEventListener('touchcancel', finishTouch, options);
+
     function displayPrint() {
       if (!currentPrint || !art.clientWidth) return;
       const target = Math.round(art.clientWidth * window.devicePixelRatio * 2);
-      const width = cur === 2 ? currentPrint.width : Math.min(currentPrint.width, target);
+      const width = display.dataset.print === '2' ? currentPrint.width : Math.min(currentPrint.width, target);
       fitPrint(art, currentPrint, width);
       pencil?.resize(width);
     }
@@ -321,14 +371,22 @@ const connectPrint = (() => {
     observer.observe(display);
     async function preview(n) {
       if (n === cur) return;
+      cur = n;
+      const id = ++request;
+      // Keep the current artwork visible while a new source decodes.
+      cache[n] ??= renderSubject(n).catch(() => {
+        delete cache[n];
+        return null;
+      });
+      const subject = await cache[n];
+      if (id !== request || !art.isConnected) return;
+      schedule();
+      if (!subject) return;
       stopFollowing?.();
       stopFollowing = null;
       pencil?.track.remove();
       pencil = null;
-      cur = n;
-      cache[n] ??= renderSubject(n);
-      const subject = await cache[n];
-      if (cur !== n || !art.isConnected) return;
+      if (currentPrint && mobileMotion.matches) display.animate({ opacity: [0.35, 1] }, 180);
       currentPrint = subject.print;
       display.dataset.print = n;
       displayPrint();
@@ -338,7 +396,7 @@ const connectPrint = (() => {
         // The static print remains usable if the second pencil cannot load.
         subject.cycle ??= pencilCycle(subject).catch(() => null);
         const cycle = await subject.cycle;
-        if (cycle && cur === n && art.isConnected) {
+        if (cycle && id === request && art.isConnected) {
           pencil = cycle;
           pencil.resize(art.width);
           display.append(pencil.track);
@@ -352,10 +410,19 @@ const connectPrint = (() => {
       a.onfocus = () => {
         if (a.matches(':focus-visible')) preview(Number(a.dataset.subject));
       };
-      onHold(a, () => preview(Number(a.dataset.subject)), () => preview(1));
+      let previous;
+      onHold(a, () => {
+        previous = cur;
+        preview(Number(a.dataset.subject));
+      }, () => preview(previous));
     }
     preview(Number(display.dataset.print));
     return () => {
+      request++;
+      events.abort();
+      clearTimeout(timer);
+      visibility.disconnect();
+      overlays.disconnect();
       stopFollowing?.();
       observer.disconnect();
     };

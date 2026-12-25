@@ -249,6 +249,7 @@ body:not(.page-home) #content h4 {
   display: block;
   aspect-ratio: 2.35;
   min-width: 0;
+  touch-action: pan-y pinch-zoom;
 }
 .print[data-print="0"] {
   position: relative;
@@ -264,7 +265,7 @@ body:not(.page-home) #content h4 {
   display: none;
 }
 /* Humanly's pencil taps once per switch. Only the first 78 of
-   288 columns move, so the wordmark and the editable print stay still. */
+   288 columns move, so the wordmark stays still. */
 @media (prefers-reduced-motion: no-preference) {
   .print:has(.pencil-cycle) > canvas {
     clip-path: inset(0 0 0 calc(100% * 80 / 288));
@@ -580,7 +581,8 @@ body:has(#easter-egg-overlay[open]) {
     font-size: 7.3cqw;
     line-height: 1.12;
   }
-  .print {
+  .print,
+  .print[data-print="0"] {
     aspect-ratio: 1.25;
   }
 
