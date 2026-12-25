@@ -335,6 +335,11 @@ body:not(.page-home) #content h4 {
   margin: 0 auto;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .mug {
+    /* Pivot at the rim, directly under the stream. */
+    transform-origin: 63% 10%;
+    transition: transform 0.2s ease;
+  }
   .mug::after {
     content: '';
     position: absolute;
@@ -342,6 +347,14 @@ body:not(.page-home) #content h4 {
     aspect-ratio: 116 / 70;
     background: url('asset/pour.svg') center / contain no-repeat;
     pointer-events: none;
+    transform-origin: 63% 91.43%;
+    transition: transform 0.2s ease;
+  }
+  #easter-egg:is(:hover, :focus-visible) .mug {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+  #easter-egg:is(:hover, :focus-visible) .mug::after {
+    transform: rotate(6deg);
   }
 }
 #easter-egg-overlay {
