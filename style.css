@@ -245,6 +245,8 @@ a:active {
   user-select: none;
 }
 
+.interest > summary strong { text-wrap: balance; }
+
 .interest > summary::-webkit-details-marker { display: none; }
 
 .interest > summary::before {
@@ -287,6 +289,7 @@ a:active {
 }
 
 .interest-works a {
+  white-space: nowrap;
   color: var(--swatch-2);
   text-decoration: underline;
   text-underline-offset: 2px;
