@@ -5,7 +5,7 @@ const connectPaint = (() => {
     'Humanly logo and wordmark',
     'AI agents',
     'Baoyuan Xia, 1976',
-    'Issey Miyake × ASICS',
+    'OUR LEGACY Link Belt',
     'Claude Monet, 1890',
     'Blank paper',
   ];
@@ -13,7 +13,7 @@ const connectPaint = (() => {
     'humanly-wordmark.svg',
     null,
     'gallery/xia_chen_danqing_1976.jpg',
-    'wardrobe/issey-miyake-asics-hyper-taping.jpg',
+    'wardrobe/our-legacy-link-belt.jpg',
     'gallery/monet_wheatstacks_1890.jpg',
     null,
   ];
@@ -30,6 +30,12 @@ const connectPaint = (() => {
       im = new Image();
       im.src = 'asset/' + files[n];
       await im.decode();
+      if (n === 3) {
+        // Exclude the white margins of the portrait-format wardrobe photo.
+        const belt = make(424, 306);
+        belt.getContext('2d').drawImage(im, -44, -208);
+        im = belt;
+      }
     } else {
       im = make(920, n === 1 ? 740 : 610);
       const g = im.getContext('2d');
@@ -63,7 +69,7 @@ const connectPaint = (() => {
         }
       }
     }
-    const cols = mini ? [288, 91, 85, 111][n] : [288, 135, 114, 157, 159, 154][n];
+    const cols = mini ? [288, 91, 85, 144][n] : [288, 135, 114, 192, 159, 154][n];
     const lineHeight = n === 0 ? 16 : 19;
     const rows = n === 0 ? 64 : Math.round((cols * im.height * 12) / (im.width * lineHeight));
     const w = cols * 12,
@@ -105,7 +111,8 @@ const connectPaint = (() => {
       const r = (x * 17 + y * 23 + x * y * 7) % 101;
       // Keep the fine pencil outline visible when the wordmark is scaled down.
       if (n === 0) d = Math.min(1, d * 1.35);
-      if (n === 3) d = Math.pow(d, 2.1);
+      // Invert the ivory belt's narrow tonal range, leaving the white background blank.
+      if (n === 3) d = Math.max(0, Math.min(1, (lum - 0.64) * 3.4));
       if (n === 2) d = Math.min(1, 1.28 * Math.pow(d, 0.83));
       let letter = ' .:-=+*0#%M@'[Math.min(11, Math.round(d * 11))];
       if (n === 0 && d > 0.48) letter = 'humanly*'[(x + 3 * y) % 8];
@@ -235,7 +242,7 @@ const connectPaint = (() => {
     if (!state) return;
     const a = document.createElement('a');
     a.download =
-      'shenzhe-' + ['humanly', 'agents', 'portrait', 'asics', 'monet', 'drawing'][active] + '.png';
+      'shenzhe-' + ['humanly', 'agents', 'portrait', 'link-belt', 'monet', 'drawing'][active] + '.png';
     a.href = paper.toDataURL();
     a.click();
   };
@@ -326,9 +333,9 @@ const connectPaint = (() => {
       let currentPrint;
       function displayPrint() {
         if (!currentPrint || !art.clientWidth) return;
-        // Downsample the dense wordmark before it reaches a small phone screen.
+        // Downsample dense prints before they reach a small phone screen.
         const target = Math.round(art.clientWidth * window.devicePixelRatio * 2);
-        const width = cur === 0 ? Math.min(currentPrint.width, target) : currentPrint.width;
+        const width = cur === 0 || cur === 3 ? Math.min(currentPrint.width, target) : currentPrint.width;
         art.width = width;
         art.height = Math.round((width * currentPrint.height) / currentPrint.width);
         const context = art.getContext('2d');
