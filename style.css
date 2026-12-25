@@ -10,6 +10,7 @@
   --swatch-6: rgba(0, 0, 0, 0.15);
 
   --bg: #ffffff;
+  --reading-width: min(65vw, clamp(34rem, 51vw, 41rem));
   --border: rgba(0, 0, 0, 0.15);
   --highlight: #800020;
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -610,13 +611,14 @@ a:active {
 
 .blog-post-body {
   overflow-x: hidden;
+  font-size: 15px;
 }
 
 .blog-post-main {
   margin: 0 auto;
   width: 100%;
-  max-width: 980px;
-  padding: 4rem 1.25rem 4rem;
+  max-width: var(--reading-width);
+  padding: 4rem 0;
   text-align: center;
 }
 
@@ -641,7 +643,7 @@ a:active {
   justify-content: center;
   padding: 0.1rem 0;
   color: var(--swatch-4);
-  font-size: 0.95rem;
+  font-size: 14px;
   line-height: 1;
   text-decoration: none;
   transform: translateY(-0.85rem);
@@ -661,8 +663,8 @@ a:active {
 
 .blog-post h1 {
   color: var(--swatch-1);
-  font-size: 2.7rem;
-  font-weight: 500;
+  font-size: inherit;
+  font-weight: 650;
   width: 100%;
   max-width: 940px;
   margin-left: auto;
@@ -681,7 +683,7 @@ a:active {
   width: 100%;
   max-width: none;
   color: var(--swatch-2);
-  font-size: 1.1rem;
+  font-size: 14px;
   margin: 0 auto;
   text-align: center;
 }
@@ -699,7 +701,8 @@ a:active {
   max-width: 720px;
   margin: 2.6rem auto 1rem;
   color: var(--swatch-1);
-  font-size: 1.55rem;
+  font-size: inherit;
+  font-weight: 650;
   line-height: 1.15;
   text-align: left;
 }
@@ -708,8 +711,8 @@ a:active {
   width: 100%;
   max-width: 720px;
   color: var(--swatch-2);
-  font-size: 1.2rem;
-  line-height: 1.45;
+  font-size: inherit;
+  line-height: 1.55;
   margin-left: auto;
   margin-right: auto;
   text-align: left;
@@ -1045,7 +1048,7 @@ a:active {
 .blog-post-svg-figure figcaption {
   max-width: 720px;
   color: var(--swatch-4);
-  font-size: 0.95rem;
+  font-size: 14px;
   line-height: 1.2;
   margin: 0.7rem auto 0;
   text-align: center;
@@ -1067,7 +1070,7 @@ a:active {
 .blog-post-source-figure figcaption {
   max-width: 720px;
   color: var(--swatch-4);
-  font-size: 0.95rem;
+  font-size: 14px;
   line-height: 1.2;
   margin: 0.7rem auto 0;
   text-align: center;
@@ -1087,7 +1090,7 @@ a:active {
 
 .blog-post-figure figcaption {
   color: var(--swatch-4);
-  font-size: 0.95rem;
+  font-size: 14px;
   line-height: 1.2;
   margin-top: 0.45rem;
 }
@@ -1104,7 +1107,7 @@ a:active {
 
 .blog-post-links {
   color: var(--swatch-4);
-  font-size: 1rem;
+  font-size: 14px;
 }
 
 .blog-post-gallery {
@@ -1384,6 +1387,8 @@ a:active {
 
 /* ─── Mobile ─── */
 @media (max-width: 768px) {
+  :root { --reading-width: 100%; }
+
   /* Fixed top bar */
   .mobile-header {
     display: flex;
@@ -1556,14 +1561,12 @@ a:active {
   }
 
   .blog-post h1 {
-    font-size: 2rem;
     max-width: 100%;
     overflow-wrap: break-word;
     white-space: normal;
   }
 
   .blog-post p {
-    font-size: 1.05rem;
     max-width: 100%;
   }
 

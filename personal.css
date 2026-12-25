@@ -17,7 +17,7 @@
 body {
   container: page / inline-size;
   overflow-x: visible;
-  font-size: clamp(14px, 1.08vw, 21px);
+  font-size: 15px;
   letter-spacing: -0.022em;
 }
 h1,
@@ -115,28 +115,35 @@ button:hover,
   color: #111;
 }
 body:not(.page-home) #content {
-  width: 100%;
-  font-size: clamp(17px, 1.38cqw, 21px);
-  line-height: 1.38;
+  max-width: var(--reading-width);
+  line-height: 1.52;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 #content h3 {
   margin-block: 0 24px;
 }
+/* Navigation already identifies the page. Keep its heading for screen readers. */
+#content > h3,
+.blog-section > h3,
+.misc-section > h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 #content h3 + p,
 #content .about-section > p:first-of-type,
-#content .blog-filter-tags,
-#content .misc-section > h4:first-of-type {
+#content .blog-filter-tags {
   margin-top: 0;
 }
 body:not(.page-home) #content h4 {
-  font-weight: 500;
-  letter-spacing: -0.035em;
-}
-.about-section,
-.news-section,
-.misc-section > *:not(h3) {
-  max-width: 42em;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
 }
 .about-section p {
   margin-block: 0.85em;
@@ -159,20 +166,36 @@ body:not(.page-home) #content h4 {
 .news-section {
   padding-top: 60px;
 }
-.publication h4,
-.misc-section h4 {
-  font-size: 1.27em;
+.pub-tabs {
+  margin-bottom: 1.5rem;
+}
+.pub-tab,
+.year-label,
+.blog-card-index span,
+.blog-empty,
+.blog-meta {
+  font-size: var(--micro);
+}
+.year-section {
+  display: block;
+  padding-block: 0 2rem;
+}
+.year-label {
+  padding-top: 0;
+  margin-bottom: 1rem;
+  opacity: 1;
 }
 .publication p {
-  font-size: 0.9em;
-  margin: 0.45em 0;
+  font-size: var(--micro);
+  line-height: 1.4;
+  margin: 0.35em 0;
 }
 .publication a {
   margin-right: 0.5em;
 }
 .pub-image,
 .pub-image.pub-image-smaller {
-  width: 31%;
+  width: 27%;
   height: auto;
 }
 .blog-card {

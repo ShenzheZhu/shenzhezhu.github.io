@@ -29,7 +29,6 @@ a:focus-visible,
 }
 
 .wardrobe {
-  max-width: 105rem;
   margin-inline: auto;
   padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 2vw, 2rem) 4rem;
 }
@@ -161,7 +160,14 @@ a.wardrobe-card:hover strong {
   }
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 769px) {
+  .wardrobe {
+    max-width: min(65vw, 72rem);
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 68.75rem) {
   .wardrobe {
     display: grid;
     grid-template-columns: 8.5rem minmax(0, 1fr) 8rem;
@@ -188,10 +194,8 @@ a.wardrobe-card:hover strong {
   .wardrobe-brands {
     grid-area: brands;
   }
-}
 
-@media (min-width: 68.75rem) {
   .wardrobe-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   }
 }
