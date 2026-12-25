@@ -3,6 +3,10 @@
 const links = document.querySelectorAll('a[data-page]');
 const content = document.getElementById('content');
 
+function initVideoVolume(root) {
+  for (const video of root.querySelectorAll('video')) video.volume = 0.25;
+}
+
 function setActiveLink(page) {
   links.forEach((link) => {
     const isActive = link.dataset.page === page;
@@ -33,6 +37,7 @@ async function loadPage(page) {
     if (page !== lastLoadedPage) return;
     document.body.classList.toggle('page-home', page === 'home');
     content.innerHTML = html;
+    initVideoVolume(content);
     window.scrollTo(0, 0);
 
     // Publications year grouping
@@ -322,6 +327,7 @@ window.addEventListener('hashchange', () => {
 })();
 
 // Initial load
+initVideoVolume(document);
 const initialPage = location.hash ? location.hash.slice(1) : 'home';
 setActiveLink(initialPage);
 loadPage(initialPage);
