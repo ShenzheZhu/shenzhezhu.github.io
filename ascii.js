@@ -17,7 +17,6 @@ const connectPaint = (() => {
     'gallery/monet_wheatstacks_1890.jpg',
     null,
   ];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const make = (w, h) => {
     const c = document.createElement('canvas');
     c.width = w;
@@ -105,7 +104,7 @@ const connectPaint = (() => {
       } else g.fillStyle = 'rgba(8,8,8,' + Math.min(1, 0.25 + d * 0.9) + ')';
       g.fillText(letter, x * 12, y * 19 + 10);
     }
-    return { orig, print };
+    return mini ? { print } : { orig, print };
   }
   function get(n, mini = false) {
     const key = n + ':' + mini;
@@ -299,18 +298,14 @@ const connectPaint = (() => {
     const figure = $('.character');
     if (figure) {
       const art = figure.querySelector('canvas');
-      let drawing, anim;
       async function preview(n) {
         if (n === cur) return;
         cur = n;
-        const pair = await get(cur, true);
+        const { print } = await get(n, true);
         if (cur !== n || !art.isConnected) return;
-        drawing = pair;
-        cancelAnimationFrame(anim);
-        art.width = pair.print.width;
-        art.height = pair.print.height;
-        const context = art.getContext('2d');
-        context.drawImage(drawing.print, 0, 0);
+        art.width = print.width;
+        art.height = print.height;
+        art.getContext('2d').drawImage(print, 0, 0);
         figure.querySelector('.print').setAttribute('aria-label', 'Open ASCII Paint with ' + names[n]);
       }
       for (const a of document.querySelectorAll('[data-subject]')) {
@@ -319,28 +314,6 @@ const connectPaint = (() => {
         };
         a.onfocus = () => preview(Number(a.dataset.subject));
       }
-      art.onpointermove = (e) => {
-        if (!drawing || e.pointerType !== 'mouse' || reduced.matches) return;
-        const rect = art.getBoundingClientRect();
-        const scale = Math.min(rect.width / art.width, rect.height / art.height);
-        const x = (e.clientX - rect.left - rect.width / 2) / scale + art.width / 2;
-        const y = (e.clientY - rect.top - rect.height / 2) / scale + art.height / 2;
-        const context = art.getContext('2d');
-        cancelAnimationFrame(anim);
-        const start = performance.now();
-        function stroke(t) {
-          if (!art.isConnected) return;
-          context.drawImage(drawing.print, 0, 0);
-          context.save();
-          context.beginPath();
-          context.arc(x, y, (Math.max(0, 1 - (t - start) / 900) * 80) / scale, 0, Math.PI * 2);
-          context.clip();
-          context.drawImage(drawing.orig, 0, 0);
-          context.restore();
-          if (t - start < 900) anim = requestAnimationFrame(stroke);
-        }
-        anim = requestAnimationFrame(stroke);
-      };
       preview(0);
     }
     for (const button of document.querySelectorAll('[data-paint]')) {

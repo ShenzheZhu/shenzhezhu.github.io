@@ -241,7 +241,6 @@ body:not(.page-home) #content h4 {
 .print {
   width: 100%;
   display: block;
-  cursor: crosshair;
   aspect-ratio: 1.25;
   min-width: 0;
 }
