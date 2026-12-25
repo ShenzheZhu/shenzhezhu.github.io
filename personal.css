@@ -240,7 +240,8 @@ body:not(.page-home) #content h4 {
 .print {
   width: 100%;
   display: block;
-  aspect-ratio: 2;
+  /* Keep tall ASCII subjects clear of the raised film cover. */
+  aspect-ratio: 2.35;
   min-width: 0;
 }
 .print[data-paint="0"] {
@@ -292,11 +293,6 @@ body:not(.page-home) #content h4 {
 }
 .works {
   height: auto;
-  justify-content: flex-start;
-}
-.works img {
-  width: auto;
-  max-height: min(28cqw, 550px);
 }
 .works img:focus-visible {
   outline-offset: -3px;
@@ -413,13 +409,6 @@ body:has(#easter-egg-overlay[open]) {
     gap: 20px var(--gap);
     margin-top: 7cqw;
   }
-  /* Reserve space for a portrait and its two-line caption as the art changes. */
-  .painting {
-    min-height: calc(39cqw + 2.6 * var(--micro));
-  }
-  .works img {
-    max-height: 39cqw;
-  }
   .launch {
     grid-column: 2;
     width: 100%;
@@ -453,12 +442,6 @@ body:has(#easter-egg-overlay[open]) {
   #easter-egg {
     grid-area: auto;
     margin-top: 0;
-  }
-  .painting {
-    min-height: calc(90cqw + 2.6 * var(--micro));
-  }
-  .works img {
-    max-height: 90cqw;
   }
   .contact {
     margin-top: 1.18em;

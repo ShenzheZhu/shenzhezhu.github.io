@@ -121,41 +121,7 @@ function groupPublicationsByYear() {
 
 let cleanHome;
 function initGallery() {
-  const artwork = [
-    ['Wheatstacks', 'Claude Monet', '1890', 'monet_wheatstacks_1890'],
-    ['Villas at Bordighera', 'Claude Monet', '1884', 'monet_villas_bordighera_1884'],
-    ['Portrait of Danqing Chen (Young)', 'Baoyuan Xia', '1976', 'xia_chen_danqing_1976'],
-  ];
   const q = (selector) => content.querySelector(selector);
-  const art = q('.works');
-  let idx = 0;
-  const pictures = artwork.map(([title, artist, year, file]) => {
-    const pic = new Image();
-    pic.src = 'asset/gallery/' + file + '.jpg';
-    pic.alt = artist + ', ' + title + ', ' + year;
-    art.appendChild(pic);
-    return pic;
-  });
-  function show(index) {
-    idx = (index + artwork.length) % artwork.length;
-    pictures.forEach((pic, n) => {
-      pic.hidden = idx !== n;
-      pic.tabIndex = idx !== n ? -1 : 0;
-    });
-    q('.gallery-desc').textContent = artwork[idx][0];
-  }
-  show(0);
-  const timer = matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? null
-    : setInterval(() => {
-        if (
-          !document.hidden &&
-          !document.querySelector('.modal.active, dialog[open]') &&
-          !art.closest('.painting').matches(':hover, :focus-within')
-        ) {
-          show(idx + 1);
-        }
-      }, 11000);
   const disconnectPaint = connectPaint();
   const heart = q('#easter-egg');
   const note = document.getElementById('easter-egg-overlay');
@@ -182,7 +148,6 @@ function initGallery() {
   film.onclose = () => video.pause();
   cleanHome = () => {
     disconnectPaint();
-    clearInterval(timer);
     if (film.open) film.close();
     if (note.open) note.close();
   };
