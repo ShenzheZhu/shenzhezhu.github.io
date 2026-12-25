@@ -253,13 +253,15 @@ body:not(.page-home) #content h4 {
 .pencil-cycle {
   display: none;
 }
-/* Humanly's pencil taps twice per six-second cycle. Only the first 78 of
+/* Humanly's pencil taps once per switch. Only the first 78 of
    288 columns move, so the wordmark and the editable print stay still. */
 @media (prefers-reduced-motion: no-preference) {
   .print:has(.pencil-cycle) > canvas {
     clip-path: inset(0 0 0 calc(100% * 80 / 288));
   }
   .pencil-cycle {
+    --pencil-interval: 2s;
+    --pencil-loop: calc(2 * var(--pencil-interval));
     position: absolute;
     display: block;
     pointer-events: none;
@@ -269,13 +271,13 @@ body:not(.page-home) #content h4 {
     width: calc(100% * 78 / 288);
     aspect-ratio: 936 / 1024;
     transform-origin: 6.25% 96.875%;
-    animation: pencil-tap 3s ease-in-out infinite;
+    animation: pencil-tap var(--pencil-interval) ease-in-out infinite;
   }
   .pencil-cycle > * {
     position: absolute;
     inset: 0;
     --pencil-side: 0 0, 100% 0, 100% 100%;
-    animation: pencil-ink 6s ease-in-out infinite;
+    animation: pencil-ink var(--pencil-loop) ease-in-out infinite;
   }
   .pencil-eyes {
     --pencil-side: 0 0, 0 100%, 100% 100%;
@@ -290,7 +292,7 @@ body:not(.page-home) #content h4 {
     height: 11%;
     background: white;
     border-radius: 50%;
-    animation: pencil-blink 6s ease-in-out infinite;
+    animation: pencil-blink var(--pencil-loop) ease-in-out infinite;
   }
   .pencil-eyes::after {
     left: 61.5%;
