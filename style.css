@@ -253,21 +253,30 @@ a:active {
 .interest:hover > summary strong { color: var(--swatch-2); }
 
 .interest-body {
-  margin: 0;
   padding: 0.4rem 0 0.4rem 1.3rem;
   color: var(--swatch-3);
   font-size: 0.95rem;
   line-height: 1.45;
 }
 
-.interest-body a {
+.interest-body p { margin: 0 0 0.5rem; }
+
+.interest-works {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.interest-works li { margin-bottom: 0.35rem; }
+
+.interest-works a {
+  white-space: nowrap;
   color: var(--swatch-2);
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-thickness: 1px;
 }
 
-.interest-body a:hover { color: var(--highlight); }
+.interest-works a:hover { color: var(--highlight); }
 
 /* ─── Publications ─── */
 .pub-tabs {
