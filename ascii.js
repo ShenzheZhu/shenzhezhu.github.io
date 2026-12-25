@@ -311,7 +311,6 @@ const connectPaint = (() => {
         art.height = pair.print.height;
         const context = art.getContext('2d');
         context.drawImage(drawing.print, 0, 0);
-        figure.querySelector('.count').textContent = '0' + (n + 1) + ' / 04';
         figure.querySelector('.print').setAttribute('aria-label', 'Open ASCII Paint with ' + names[n]);
       }
       for (const a of document.querySelectorAll('[data-subject]')) {
@@ -320,8 +319,6 @@ const connectPaint = (() => {
         };
         a.onfocus = () => preview(Number(a.dataset.subject));
       }
-      figure.querySelector('.prev-print').onclick = () => preview((cur + 3) % 4);
-      figure.querySelector('.next-print').onclick = () => preview((cur + 1) % 4);
       art.onpointermove = (e) => {
         if (!drawing || e.pointerType !== 'mouse' || reduced.matches) return;
         const rect = art.getBoundingClientRect();

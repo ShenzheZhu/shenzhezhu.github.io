@@ -24,16 +24,14 @@ async function loadPage(page) {
   if (!['home', 'blog', 'about', 'misc', 'publications'].includes(page)) page = 'home';
   cleanHome?.();
   cleanHome = null;
-  toggleNav(false);
   lastLoadedPage = page;
-  document.body.classList.toggle('page-home', page === 'home');
   try {
     const response = await fetch(`pages/${page}.html`, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const html = await response.text();
 
     if (page !== lastLoadedPage) return;
-    // Swap content
+    document.body.classList.toggle('page-home', page === 'home');
     content.innerHTML = html;
     window.scrollTo(0, 0);
 
@@ -68,13 +66,7 @@ async function loadPage(page) {
     };
     document.title = pageTitles[page] ? `${pageTitles[page]} — Shenzhe Zhu` : 'Shenzhe Zhu';
 
-    // Animate in
-    content.classList.remove('fading-out');
-    content.classList.add('fading-in');
-    setTimeout(() => {
-      content.classList.remove('fading-in');
-      initScrollReveal();
-    }, 400);
+    initScrollReveal();
   } catch (error) {
     console.error('Error loading page:', error);
     content.innerHTML = '<p>Error loading page. Please try again.</p>';
@@ -127,25 +119,6 @@ function groupPublicationsByYear() {
   container.removeChild(placeholder);
 }
 
-const clock = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Chicago',
-  hour: 'numeric',
-  minute: '2-digit',
-});
-const tellTime = () => (document.querySelector('#local-time').textContent = clock.format(new Date()));
-tellTime();
-setInterval(tellTime, 15000);
-const menu = document.querySelector('.menu');
-function toggleNav(open) {
-  menu.setAttribute('aria-expanded', String(open));
-  menu.textContent = open ? 'Close' : 'Menu';
-  document.querySelector('.masthead').classList.toggle('expanded', open);
-}
-menu.onclick = () => toggleNav(menu.getAttribute('aria-expanded') === 'false');
-document.querySelector('#sections').onclick = () => toggleNav(false);
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') toggleNav(false);
-});
 let cleanHome;
 function initGallery() {
   const artwork = [
@@ -154,11 +127,9 @@ function initGallery() {
     ['Portrait of Danqing Chen (Young)', 'Baoyuan Xia', '1976', 'xia_chen_danqing_1976'],
   ];
   const q = (selector) => content.querySelector(selector);
-  const art = q('.works'),
-    play = q('.play');
-  let idx = 0,
-    timer;
-  const pictures = artwork.map(([title, artist, year, file], i) => {
+  const art = q('.works');
+  let idx = 0;
+  const pictures = artwork.map(([title, artist, year, file]) => {
     const pic = new Image();
     pic.src = 'asset/gallery/' + file + '.jpg';
     pic.alt = artist + ', ' + title + ', ' + year;
@@ -171,37 +142,20 @@ function initGallery() {
       pic.hidden = idx !== n;
       pic.tabIndex = idx !== n ? -1 : 0;
     });
-    const [title, artist, year] = artwork[idx];
-    q('.gallery-desc').innerHTML = title + '<small>' + artist + ', ' + year + '</small>';
+    q('.gallery-desc').textContent = artwork[idx][0];
   }
-  function autoplay(on) {
-    clearInterval(timer);
-    timer = null;
-    if (on)
-      timer = setInterval(() => {
+  show(0);
+  const timer = matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? null
+    : setInterval(() => {
         if (
           !document.hidden &&
-          !document.querySelector('.modal.active,dialog[open]') &&
-          !art.matches(':focus-within')
-        )
+          !document.querySelector('.modal.active, dialog[open]') &&
+          !art.closest('.painting').matches(':hover, :focus-within')
+        ) {
           show(idx + 1);
+        }
       }, 11000);
-    play.setAttribute('aria-label', on ? 'Pause slideshow' : 'Play slideshow');
-    play.innerHTML = on
-      ? '<svg viewBox="0 0 16 16"><path d="M4 2v12M11 2v12" stroke="currentColor" stroke-width="2.3"/></svg>'
-      : '<svg viewBox="0 0 16 16"><path d="m3 1 11 7-11 7Z" fill="currentColor"/></svg>';
-  }
-  q('.previous').onclick = () => {
-    autoplay(false);
-    show(idx - 1);
-  };
-  q('.next').onclick = () => {
-    autoplay(false);
-    show(idx + 1);
-  };
-  play.onclick = () => autoplay(!timer);
-  show(idx);
-  autoplay(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   connectPaint();
   const heart = q('#easter-egg');
   const note = document.getElementById('easter-egg-overlay');
@@ -398,15 +352,6 @@ window.addEventListener('hashchange', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
-  });
-})();
-
-// Back to top
-(function initMobileFooter() {
-  document.querySelectorAll('#btn-top').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
   });
 })();
 

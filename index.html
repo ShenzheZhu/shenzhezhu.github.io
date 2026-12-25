@@ -17,25 +17,23 @@
 <body class="page-home">
   <a class="skip-link" href="#content" onclick="event.preventDefault(); document.querySelector('main').focus()">Skip to content</a>
   <div class="sheet">
-    <header class="masthead cols">
+    <header class="masthead">
       <a class="mark" href="#" data-page="home" aria-label="Shenzhe Zhu, home">Shenzhe Zhu</a>
-      <div class="city">Austin, TX <time id="local-time"></time></div>
-      <button class="menu" aria-expanded="false" aria-controls="sections">Menu</button>
       <nav id="sections" aria-label="Sections">
-        <div><a href="#about" data-page="about">About</a><a href="#publications" data-page="publications">Publications</a></div>
-        <div><a href="#blog" data-page="blog">Blog</a><a href="#misc" data-page="misc">Misc.</a><a href="wardrobe.html#all-brands" target="_blank" rel="noopener">Wardrobe<span class="ne">↗</span></a></div>
+        <a href="#about" data-page="about">About</a>
+        <a href="#publications" data-page="publications">Publications</a>
+        <a href="#blog" data-page="blog">Blog</a>
+        <a href="#misc" data-page="misc">Misc.</a>
+        <a href="wardrobe.html#all-brands" target="_blank" rel="noopener">Wardrobe</a>
       </nav>
-      <a class="email" href="mailto:shenzhe@utexas.edu">shenzhe@utexas.edu<span class="ne">↗</span></a>
+      <nav class="contact" aria-label="Contact">
+        <a href="mailto:shenzhe@utexas.edu">shenzhe@utexas.edu</a>
+        <a href="https://www.linkedin.com/in/shenzhezhu0531/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/ShenzheZhu" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://scholar.google.com/citations?user=WBZCniUAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+      </nav>
     </header>
     <main tabindex="-1" id="content"></main>
-    <footer class="cols">
-      <a href="#">Shenzhe Zhu</a>
-      <a href="mailto:shenzhe@utexas.edu">shenzhe@utexas.edu<span class="ne">↗</span></a>
-      <div><a href="https://www.linkedin.com/in/shenzhezhu0531/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/ShenzheZhu" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://scholar.google.com/citations?user=WBZCniUAAAAJ" target="_blank" rel="noopener">Scholar</a></div>
-      <button id="btn-top">Top ↑</button>
-    </footer>
   </div>
   <dialog id="easter-egg-overlay" aria-label="Remember to drink water">
     <span class="easter-egg-text">nothing here<br>remember to drink water</span>
@@ -46,7 +44,7 @@
   </div>
   <dialog id="film" aria-label="Humanly launch video">
     <div class="screen">
-      <div class="film-header"><span>Humanly launch video</span><button type="button" id="close-film" autofocus>Close ×</button></div>
+      <div class="film-header"><span>Humanly</span><button type="button" id="close-film" autofocus>Close ×</button></div>
       <video controls playsinline preload="none" poster="asset/film-cover.jpg" aria-label="Humanly launch video" data-file="asset/humanly-launch.mp4"></video>
       <p hidden class="fallback"><a href="asset/humanly-launch.mp4">Open video ↗</a></p>
     </div>
