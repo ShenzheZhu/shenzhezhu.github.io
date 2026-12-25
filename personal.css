@@ -340,7 +340,12 @@ body:not(.page-home) #content h4 {
     transform-origin: 63% 10%;
     transition: transform 0.2s ease;
   }
-  .mug::after {
+  #easter-egg:is(:hover, :focus-visible) .mug {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #easter-egg:hover .mug::after {
     content: '';
     position: absolute;
     inset: -54% 0 auto;
@@ -348,13 +353,17 @@ body:not(.page-home) #content h4 {
     background: url('asset/pour.svg') center / contain no-repeat;
     pointer-events: none;
     transform-origin: 63% 91.43%;
-    transition: transform 0.2s ease;
-  }
-  #easter-egg:is(:hover, :focus-visible) .mug {
-    transform: translateY(-3px) rotate(-6deg);
-  }
-  #easter-egg:is(:hover, :focus-visible) .mug::after {
     transform: rotate(6deg);
+    animation: pour-in 0.2s ease;
+  }
+  @keyframes pour-in {
+    from {
+      transform: rotate(0);
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
 }
 #easter-egg-overlay {
