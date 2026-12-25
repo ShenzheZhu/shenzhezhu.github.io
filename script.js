@@ -7,8 +7,25 @@ const mobileMotion = matchMedia(
   '(max-width: 768px) and (prefers-reduced-motion: no-preference)',
 );
 
+// Mobile WebKit can synthesize mouse events after tapping and scrolling.
+const canHover = matchMedia('(any-hover: hover)');
+function mouseHover(event) {
+  return canHover.matches && event.pointerType === 'mouse';
+}
+
 function homeVisible() {
   return !document.hidden && !document.querySelector('dialog[open], .modal.active');
+}
+
+function watchHomeVisibility(update, options) {
+  const overlays = new MutationObserver(update);
+  for (const modal of document.querySelectorAll('dialog, .modal')) {
+    overlays.observe(modal, { attributeFilter: ['open', 'class'] });
+  }
+  options.signal.addEventListener('abort', () => overlays.disconnect());
+  document.addEventListener('visibilitychange', update, options);
+  window.addEventListener('pageshow', update, options);
+  mobileMotion.addEventListener('change', update, options);
 }
 
 function initVideoVolume(root) {
@@ -178,7 +195,7 @@ function initGallery() {
   const mascot = q('.mascot');
   mascot.onclick = () => sheet.showModal();
   mascot.onpointerenter = (event) => {
-    if (event.pointerType === 'mouse') mascot.classList.add('is-jumping');
+    if (mouseHover(event)) mascot.classList.add('is-jumping');
   };
   mascot.onanimationend = () => mascot.classList.remove('is-jumping');
   sheet.onclick = () => sheet.close();
@@ -193,35 +210,50 @@ function initGallery() {
   const tiles = content.querySelectorAll('[data-film]');
   let playing = null;
   let settleTimer;
+  let posterTimer;
+  let filmTimer;
   let greeted = false;
 
+  // A short animated poster keeps the preview visible in browsers that block
+  // inline autoplay. The full film still opens only on a deliberate tap.
+  function motionPoster(tile) {
+    if (tile !== playing || !mobileMotion.matches || navigator.connection?.saveData) return;
+    if (tile.querySelector('.motion-poster') || tile.classList.contains('is-playing')) return;
+    const source = tile.querySelector('video').dataset.mobile;
+    if (!source) return;
+    const poster = new Image();
+    poster.alt = '';
+    poster.className = 'motion-poster';
+    poster.src = source + '.webp';
+    tile.append(poster);
+  }
   function stopPreview(tile = playing) {
     if (!tile || tile !== playing) return;
     playing = null;
+    clearTimeout(posterTimer);
+    tile.querySelector('.motion-poster')?.remove();
     const preview = tile.querySelector('video');
-    preview.ontimeupdate = null;
     tile.classList.remove('is-playing');
     preview.pause();
     if (preview.currentTime) preview.currentTime = 0;
   }
-  function playPreview(tile, automatic = false) {
+  function playPreview(tile) {
     if (!homeVisible()) return;
     clearTimeout(settleTimer);
-    if (tile !== playing) stopPreview();
+    if (tile === playing) return;
+    stopPreview();
     playing = tile;
     const preview = tile.querySelector('video');
-    // Count playback time, so a slow connection doesn't shorten the preview.
-    preview.ontimeupdate = automatic ? () => {
-      if (preview.currentTime >= 4.5) stopPreview(tile);
-    } : null;
-    preview.play().catch(() => {
-      if (preview.paused) stopPreview(tile);
+    preview.muted = true;
+    if (mobileMotion.matches) posterTimer = setTimeout(() => motionPoster(tile), 2500);
+    preview.play().catch((error) => {
+      if (error.name !== 'AbortError') motionPoster(tile);
     });
   }
 
   // On short pages the last film can never reach the center of the viewport.
   function previewInView() {
-    if (!homeVisible() || playing || !mobileMotion.matches) return;
+    if (!homeVisible() || !mobileMotion.matches || playing?.classList.contains('is-held')) return;
     const height = innerHeight;
     const atEnd = scrollY > 0 && scrollY + height >= document.documentElement.scrollHeight - 12;
     const eyes = mascot.querySelector('img').getBoundingClientRect();
@@ -234,48 +266,73 @@ function initGallery() {
     }
     if (navigator.connection?.saveData) return;
     let nearest;
-    let distance = height * 0.23;
+    let distance = Infinity;
     for (const tile of tiles) {
       const box = tile.querySelector('img').getBoundingClientRect();
-      if (box.top < 0 || box.bottom > height) continue;
+      const visible = Math.min(height, box.bottom) - Math.max(0, box.top);
+      if (visible < box.height / 2) continue;
       const offset = Math.abs((box.top + box.bottom - height) / 2);
       if (offset < distance || (atEnd && tile === tiles[tiles.length - 1])) {
         nearest = tile;
         distance = offset;
       }
     }
-    if (nearest) playPreview(nearest, true);
+    if (nearest) playPreview(nearest);
+    else stopPreview();
   }
   function pauseGallery() {
     clearTimeout(settleTimer);
     stopPreview();
   }
   function schedulePreview() {
-    pauseGallery();
-    if (mobileMotion.matches && homeVisible()) settleTimer = setTimeout(previewInView, 520);
+    if (!mobileMotion.matches || !homeVisible()) return pauseGallery();
+    clearTimeout(settleTimer);
+    if (playing) {
+      const box = playing.getBoundingClientRect();
+      if (box.bottom <= 0 || box.top >= innerHeight) stopPreview();
+    }
+    settleTimer = setTimeout(previewInView, 380);
   }
-  if (mobileMotion.matches) settleTimer = setTimeout(previewInView, 900);
   window.addEventListener('scroll', () => {
     if (mobileMotion.matches) schedulePreview();
   }, options);
   window.addEventListener('resize', schedulePreview, options);
   window.addEventListener('pagehide', pauseGallery, options);
-  document.addEventListener('visibilitychange', schedulePreview, options);
-  document.addEventListener('pointerdown', pauseGallery, options);
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') pauseGallery();
-  }, options);
-  mobileMotion.addEventListener('change', schedulePreview, options);
 
   for (const tile of tiles) {
     const preview = tile.querySelector('video');
-    onHold(tile, () => playPreview(tile), () => stopPreview(tile));
+    const desktop = preview.getAttribute('src');
+    const mobile = preview.dataset.mobile;
+    function selectClip() {
+      const source = mobileMotion.matches && mobile ? mobile + '.mp4' : desktop;
+      if (source === preview.getAttribute('src')) return;
+      stopPreview(tile);
+      preview.src = source;
+    }
+    selectClip();
+    mobileMotion.addEventListener('change', selectClip, options);
+    onHold(tile, () => playPreview(tile), () => {
+      stopPreview(tile);
+      schedulePreview();
+    });
     tile.onpointerenter = (event) => {
-      if (event.pointerType === 'mouse') playPreview(tile);
+      if (mouseHover(event)) playPreview(tile);
     };
-    preview.onplaying = () => tile.classList.toggle('is-playing', !preview.paused);
+    preview.onplaying = () => {
+      if (preview.paused || tile !== playing) return;
+      clearTimeout(posterTimer);
+      tile.querySelector('.motion-poster')?.remove();
+      tile.classList.add('is-playing');
+    };
+    preview.onpause = preview.onerror = () => {
+      if (tile !== playing || !preview.paused) return;
+      tile.classList.remove('is-playing');
+      motionPoster(tile);
+    };
     tile.onpointerleave = (event) => {
-      if (event.pointerType === 'mouse') stopPreview(tile);
+      if (!mouseHover(event)) return;
+      stopPreview(tile);
+      if (mobileMotion.matches) schedulePreview();
     };
     tile.onclick = () => {
       pauseGallery();
@@ -288,21 +345,32 @@ function initGallery() {
         video.src = file;
       } else if (video.ended) video.currentTime = 0;
       film.showModal();
+      filmTimer = setTimeout(() => {
+        if (film.open && !video.currentTime) fallback.hidden = false;
+      }, 5000);
       video.play().catch(() => {
-        if (video.error) fallback.hidden = false;
+        if (film.open && video.paused) fallback.hidden = false;
       });
     };
   }
-  video.onerror = () => {
-    fallback.hidden = false;
+  watchHomeVisibility(schedulePreview, options);
+  schedulePreview();
+  video.onerror = () => { fallback.hidden = false; };
+  video.onplaying = () => {
+    clearTimeout(filmTimer);
+    fallback.hidden = true;
   };
   document.getElementById('close-film').onclick = () => film.close();
   film.onclick = (event) => {
     if (event.target === film) film.close();
   };
-  film.onclose = () => video.pause();
+  film.onclose = () => {
+    clearTimeout(filmTimer);
+    video.pause();
+  };
   cleanHome = () => {
     events.abort();
+    clearTimeout(filmTimer);
     pauseGallery();
     disconnectPrint();
     if (film.open) film.close();

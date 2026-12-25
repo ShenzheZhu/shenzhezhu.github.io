@@ -368,12 +368,15 @@ body:not(.page-home) #content h4 {
 .postcard {
   grid-area: 2 / 7;
 }
-[data-film] video {
+[data-film] video,
+[data-film] .motion-poster {
   position: absolute;
   inset: 0 auto auto 0;
   width: 100%;
   height: auto;
   pointer-events: none;
+}
+[data-film] video {
   opacity: 0;
 }
 [data-film].is-playing video {

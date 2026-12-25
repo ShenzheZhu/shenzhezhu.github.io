@@ -151,7 +151,7 @@ const connectPrint = (() => {
       if (!frame) frame = requestAnimationFrame(draw);
     }
     function mouse(event) {
-      if (event.pointerType !== 'mouse') return;
+      if (!mouseHover(event)) return;
       aim(event.type === 'pointermove' || event.type === 'pointerenter' ? event : null);
     }
     function touch(event) {
@@ -332,12 +332,7 @@ const connectPrint = (() => {
       schedule();
     });
     visibility.observe(display);
-    const overlays = new MutationObserver(schedule);
-    for (const modal of document.querySelectorAll('dialog, .modal')) {
-      overlays.observe(modal, { attributeFilter: ['open', 'class'] });
-    }
-    document.addEventListener('visibilitychange', schedule, options);
-    mobileMotion.addEventListener('change', schedule, options);
+    watchHomeVisibility(schedule, options);
 
     // A finger anywhere steers the cursors. Only swipes starting on the print
     // change subjects, leaving ordinary page scrolling and pinch zoom alone.
@@ -405,7 +400,7 @@ const connectPrint = (() => {
     }
     for (const a of document.querySelectorAll('[data-subject]')) {
       a.onpointerenter = (e) => {
-        if (e.pointerType === 'mouse') preview(Number(a.dataset.subject));
+        if (mouseHover(e)) preview(Number(a.dataset.subject));
       };
       a.onfocus = () => {
         if (a.matches(':focus-visible')) preview(Number(a.dataset.subject));
@@ -422,7 +417,6 @@ const connectPrint = (() => {
       events.abort();
       clearTimeout(timer);
       visibility.disconnect();
-      overlays.disconnect();
       stopFollowing?.();
       observer.disconnect();
     };
