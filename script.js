@@ -172,8 +172,15 @@ let cleanHome;
 function initGallery() {
   const q = (selector) => content.querySelector(selector);
   const disconnectPrint = connectPrint(onHold);
+  const events = new AbortController();
+  const options = { signal: events.signal, passive: true };
   const sheet = q('#pose-sheet');
-  q('.mascot').onclick = () => sheet.showModal();
+  const mascot = q('.mascot');
+  mascot.onclick = () => sheet.showModal();
+  mascot.onpointerenter = (event) => {
+    if (event.pointerType === 'mouse') mascot.classList.add('is-jumping');
+  };
+  mascot.onanimationend = () => mascot.classList.remove('is-jumping');
   sheet.onclick = () => sheet.close();
   const note = document.getElementById('easter-egg-overlay');
   const mug = q('#easter-egg');
@@ -184,28 +191,94 @@ function initGallery() {
   const video = film.querySelector('video');
   const fallback = film.querySelector('.fallback');
   const tiles = content.querySelectorAll('[data-film]');
-  function stopPreview(tile) {
+  let playing = null;
+  let settleTimer;
+  let greeted = false;
+
+  function stopPreview(tile = playing) {
+    if (!tile || tile !== playing) return;
+    playing = null;
     const preview = tile.querySelector('video');
+    preview.ontimeupdate = null;
     tile.classList.remove('is-playing');
     preview.pause();
     if (preview.currentTime) preview.currentTime = 0;
   }
+  function playPreview(tile, automatic = false) {
+    if (!homeVisible()) return;
+    clearTimeout(settleTimer);
+    if (tile !== playing) stopPreview();
+    playing = tile;
+    const preview = tile.querySelector('video');
+    // Count playback time, so a slow connection doesn't shorten the preview.
+    preview.ontimeupdate = automatic ? () => {
+      if (preview.currentTime >= 4.5) stopPreview(tile);
+    } : null;
+    preview.play().catch(() => {
+      if (preview.paused) stopPreview(tile);
+    });
+  }
+
+  // On short pages the last film can never reach the center of the viewport.
+  function previewInView() {
+    if (!homeVisible() || playing || !mobileMotion.matches) return;
+    const height = innerHeight;
+    const atEnd = scrollY > 0 && scrollY + height >= document.documentElement.scrollHeight - 12;
+    const eyes = mascot.querySelector('img').getBoundingClientRect();
+    if (!greeted && eyes.top >= 0 && eyes.bottom <= height && (atEnd || eyes.top < height * 0.7)) {
+      mascot.classList.add('is-jumping');
+      greeted = true;
+      // Give the jump its own beat before the film starts.
+      settleTimer = setTimeout(previewInView, 560);
+      return;
+    }
+    if (navigator.connection?.saveData) return;
+    let nearest;
+    let distance = height * 0.23;
+    for (const tile of tiles) {
+      const box = tile.querySelector('img').getBoundingClientRect();
+      if (box.top < 0 || box.bottom > height) continue;
+      const offset = Math.abs((box.top + box.bottom - height) / 2);
+      if (offset < distance || (atEnd && tile === tiles[tiles.length - 1])) {
+        nearest = tile;
+        distance = offset;
+      }
+    }
+    if (nearest) playPreview(nearest, true);
+  }
+  function pauseGallery() {
+    clearTimeout(settleTimer);
+    stopPreview();
+  }
+  function schedulePreview() {
+    pauseGallery();
+    if (mobileMotion.matches && homeVisible()) settleTimer = setTimeout(previewInView, 520);
+  }
+  if (mobileMotion.matches) settleTimer = setTimeout(previewInView, 900);
+  window.addEventListener('scroll', () => {
+    if (mobileMotion.matches) schedulePreview();
+  }, options);
+  window.addEventListener('resize', schedulePreview, options);
+  window.addEventListener('pagehide', pauseGallery, options);
+  document.addEventListener('visibilitychange', schedulePreview, options);
+  document.addEventListener('pointerdown', pauseGallery, options);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') pauseGallery();
+  }, options);
+  mobileMotion.addEventListener('change', schedulePreview, options);
+
   for (const tile of tiles) {
     const preview = tile.querySelector('video');
-    function playPreview() {
-      if (film.open) return;
-      preview.play().catch(() => {
-        if (preview.paused) tile.classList.remove('is-playing');
-      });
-    }
-    onHold(tile, playPreview, () => stopPreview(tile));
+    onHold(tile, () => playPreview(tile), () => stopPreview(tile));
     tile.onpointerenter = (event) => {
-      if (event.pointerType === 'mouse') playPreview();
+      if (event.pointerType === 'mouse') playPreview(tile);
     };
     preview.onplaying = () => tile.classList.toggle('is-playing', !preview.paused);
-    tile.onpointerleave = tile.onpointercancel = () => stopPreview(tile);
+    tile.onpointerleave = (event) => {
+      if (event.pointerType === 'mouse') stopPreview(tile);
+    };
     tile.onclick = () => {
-      stopPreview(tile);
+      pauseGallery();
       const file = tile.dataset.film;
       film.querySelector('#film-title').textContent = tile.querySelector('.caption').textContent;
       fallback.hidden = true;
@@ -229,7 +302,8 @@ function initGallery() {
   };
   film.onclose = () => video.pause();
   cleanHome = () => {
-    tiles.forEach(stopPreview);
+    events.abort();
+    pauseGallery();
     disconnectPrint();
     if (film.open) film.close();
     if (note.open) note.close();

@@ -398,6 +398,30 @@ body:not(.page-home) #content h4 {
 .mascot .caption {
   text-align: center;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.is-jumping {
+    position: relative;
+  }
+  /* The bottom of the drawing is the ground line. Keep it planted. */
+  .mascot.is-jumping::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 1;
+    background: url('asset/little-eyes-jump.svg') center / contain no-repeat;
+    clip-path: inset(84% 0 0);
+  }
+  .mascot.is-jumping img {
+    clip-path: inset(0 0 16%);
+    transform-origin: 50% 80%;
+    animation: little-jump 560ms ease-in-out;
+  }
+  @keyframes little-jump {
+    16% { transform: scale(1.04, 0.92); animation-timing-function: ease-out; }
+    47% { transform: translateY(-13%) rotate(5deg); animation-timing-function: ease-in; }
+    79% { transform: scale(1.05, 0.91); }
+  }
+}
 body:has(#pose-sheet[open]) {
   overflow: hidden;
 }
