@@ -499,67 +499,77 @@ body:has(#easter-egg-overlay[open]) {
 }
 
 @container page (max-width: 768px) {
+  .sheet {
+    --micro: clamp(13px, 3.4cqw, 14px);
+    --pad: clamp(14px, 4.4cqw, 28px);
+    padding-bottom: max(8cqw, env(safe-area-inset-bottom));
+  }
   .masthead {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 27% 31% 1fr;
+    column-gap: 2%;
   }
   .mark {
-    margin-bottom: 0;
-    min-height: clamp(40px, 13cqw, 56px);
+    padding-block: 8px;
+    margin: -8px 0 6px;
   }
   .masthead nav a {
-    padding-block: 6px;
+    min-width: 88%;
+    min-height: 32px;
+    padding-block: 8px;
+  }
+  #easter-egg {
+    inset-block-start: calc(var(--pad) + 40px);
+    width: min(38cqw, 160px);
+  }
+  #easter-egg .caption {
+    text-wrap: balance;
+  }
+  .mug {
+    width: min(23cqw, 116px);
   }
   .sheet main {
-    margin-top: 22px;
-  }
-  .opening {
-    display: block;
-  }
-  .character {
-    position: absolute;
-    inset-inline-end: var(--pad);
-    inset-block-start: 8px;
-    width: min(44cqw, 178px);
-  }
-  .print {
-    height: min(14cqw, 54px);
-    aspect-ratio: auto;
-  }
-  .sentence {
-    font-size: min(11cqw, 65px);
-    line-height: 1.05;
-  }
-  .sentence a {
-    white-space: normal;
-  }
-  .spread {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 540px;
-    gap: clamp(26px, 7cqw, 40px);
     margin-top: clamp(26px, 7cqw, 40px);
   }
-  .spread > * {
-    grid-area: auto;
-    margin: 0;
+  .opening {
+    grid-template-columns: 61% 39%;
+  }
+  .sentence {
+    font-size: 7.3cqw;
+    line-height: 1.12;
+  }
+  .print {
+    aspect-ratio: 1.25;
+  }
+
+  /* Fold the two halves of the desktop spread beneath each other. */
+  .spread {
+    grid-template-columns: 40% 16% minmax(0, 1fr);
+    gap: 5cqw 4cqw;
+    margin-top: 9cqw;
+  }
+  .caption {
+    margin-block-start: 5px;
+  }
+  .painting {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+  .launch {
     width: 100%;
   }
   .clothes {
-    width: 84%;
-    justify-self: start;
+    width: 88%;
+  }
+  .generated-ui {
+    grid-area: 3 / 1 / 5 / 2;
+    margin-top: 6cqw;
   }
   .mascot {
-    width: min(50%, 180px);
+    grid-area: 3 / 2 / 4 / 4;
+    margin-top: 2cqw;
+    width: min(50%, 135px);
   }
-  #easter-egg {
-    position: static;
-    width: 100%;
-  }
-  .mug {
-    width: 140px;
-    margin-top: 50px;
-  }
-  .mug::after {
-    mask-image: linear-gradient(transparent, #000 23%);
+  .postcard {
+    grid-area: 4 / 2 / 5 / 4;
   }
   .pub-image,
   .pub-image.pub-image-smaller {
@@ -567,8 +577,29 @@ body:has(#easter-egg-overlay[open]) {
     max-width: 100%;
   }
 }
-@container page (max-width: 310px) {
-  .contact {
+@container page (max-width: 374px) {
+  #easter-egg {
+    width: 32cqw;
+  }
+}
+@container page (max-width: 299px) {
+  .masthead {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap);
+    overflow-wrap: anywhere;
+  }
+  #easter-egg {
+    position: static;
+    grid-column: 1 / -1;
+    width: 100%;
+    padding-top: 24px;
+  }
+  .clothes,
+  .mascot {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .caption {
     overflow-wrap: anywhere;
   }
 }
