@@ -116,7 +116,7 @@ body:not(.page-home) #content {
   overflow-wrap: anywhere;
 }
 #content h3 {
-  margin-block: 0 24px;
+  margin-block: 0 8px;
 }
 /* Navigation already identifies the page. Keep its heading for screen readers. */
 #content > h3,
@@ -157,9 +157,6 @@ body:not(.page-home) #content h4 {
 }
 .interest-body p {
   margin-block: 0 0.5em;
-}
-.news-section {
-  padding-top: 60px;
 }
 .pub-tabs {
   margin-bottom: 1.5rem;

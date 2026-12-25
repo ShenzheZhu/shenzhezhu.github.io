@@ -1125,12 +1125,11 @@ a:active {
 }
 
 /* ─── News ─── */
-.news-section { margin-top: 2rem; }
+.news-section { margin-top: 1.5rem; }
 .news-section h3 { margin-top: 0; }
 
 .news-list {
   border-top: 1px solid var(--border);
-  padding: 0.6rem 0;
   max-height: 220px;
   overflow: auto;
   scrollbar-width: thin;
