@@ -240,9 +240,6 @@ body:not(.page-home) #content h4 {
     user-select: none;
   }
 }
-.print[data-print="1"] canvas {
-  touch-action: pan-y pinch-zoom;
-}
 .character {
   margin: 0;
   min-width: 0;

@@ -78,25 +78,47 @@ const connectPrint = (() => {
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const angles = cursors.map(() => 0);
     const restingAngle = Math.atan2(-7, -3);
-    let mouse = null;
+    const events = new AbortController();
+    const passive = { passive: true, signal: events.signal };
+    let pointer = null;
+    let idleTimer;
+    let glance = 0;
     let frame = 0;
     let lastTime = 0;
+
+    function scheduleGlance() {
+      clearTimeout(idleTimer);
+      if (!mobileMotion.matches || pointer) return;
+      idleTimer = setTimeout(() => {
+        const box = canvas.getBoundingClientRect();
+        if (!homeVisible() || box.bottom < 0 || box.top > innerHeight) return;
+        glance = performance.now();
+        if (!frame) frame = requestAnimationFrame(draw);
+      }, 5600);
+    }
 
     function draw(time) {
       frame = 0;
       const elapsed = lastTime ? time - lastTime : 16;
-      const ease = 1 - Math.exp(-elapsed / 42);
+      const ease = 1 - Math.exp(-elapsed / (glance ? 75 : 42));
       lastTime = time;
+      if (time - glance > 1200) glance = 0;
       // The canvas uses object-fit: contain. Account for the margins on either side.
       const box = canvas.getBoundingClientRect();
       const scale = Math.min(box.width / print.width, box.height / print.height);
-      const mx = mouse && (mouse.clientX - box.left - box.width / 2) / scale + print.width / 2;
-      const my = mouse && (mouse.clientY - box.top - box.height / 2) / scale + print.height / 2;
+      const mx = pointer && (pointer.clientX - box.left - box.width / 2) / scale + print.width / 2;
+      const my = pointer && (pointer.clientY - box.top - box.height / 2) / scale + print.height / 2;
       let moving = false;
       ctx.fillStyle = 'white';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       cursors.forEach(({ x, y }, i) => {
-        const target = mouse ? Math.atan2(my - y, mx - x) - restingAngle : 0;
+        let target = pointer ? Math.atan2(my - y, mx - x) - restingAngle : 0;
+        if (glance) {
+          // The upper-right cursor looks up first. The others follow diagonally.
+          const steps = 5 - (i % 6) + Math.floor(i / 6);
+          const age = time - glance - (steps ? 120 + steps * 48 : 0);
+          if (age >= 0 && age < 620) target = 1.04;
+        }
         const delta = target - angles[i];
         // Take the short way around, including when crossing the negative X axis.
         const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
@@ -114,32 +136,54 @@ const connectPrint = (() => {
         ctx.drawImage(print, x + dx, y + dy, w, h, dx, dy, w, h);
         ctx.restore();
       });
-      if (moving) frame = requestAnimationFrame(draw);
+      if (moving || glance) frame = requestAnimationFrame(draw);
       else {
         lastTime = 0;
-        if (!mouse) restore();
+        if (!pointer) restore();
       }
     }
-    function aim(event) {
-      if (!motion.matches || !event.isPrimary) return;
-      mouse = event.type === 'pointermove' || event.type === 'pointerenter' ? event : null;
+    function aim(point) {
+      if (!motion.matches) return;
+      pointer = point;
+      glance = 0;
+      clearTimeout(idleTimer);
+      if (!pointer) scheduleGlance();
       if (!frame) frame = requestAnimationFrame(draw);
+    }
+    function mouse(event) {
+      if (event.pointerType !== 'mouse') return;
+      aim(event.type === 'pointermove' || event.type === 'pointerenter' ? event : null);
+    }
+    function touch(event) {
+      if (event.touches.length === 1 && homeVisible()) aim(event.touches[0]);
+      else if (pointer) aim(null);
     }
     function reset() {
       cancelAnimationFrame(frame);
-      frame = 0;
-      mouse = null;
+      frame = lastTime = glance = 0;
+      pointer = null;
       angles.fill(0);
       restore();
+      scheduleGlance();
     }
-    canvas.onpointerenter = canvas.onpointermove = aim;
-    canvas.onpointerleave = canvas.onpointercancel = aim;
-    motion.addEventListener('change', reset);
+    canvas.onpointerenter = canvas.onpointermove = mouse;
+    canvas.onpointerleave = canvas.onpointercancel = mouse;
+    // Native scrolling cancels pointer events. Passive touch events keep following
+    // the fingertip without capturing the gesture or blocking vertical scrolling.
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+      window.addEventListener(type, touch, passive);
+    }
+    window.addEventListener('scroll', scheduleGlance, passive);
+    document.addEventListener('visibilitychange', reset, passive);
+    motion.addEventListener('change', reset, passive);
+    mobileMotion.addEventListener('change', reset, passive);
+    scheduleGlance();
     return () => {
+      events.abort();
+      clearTimeout(idleTimer);
       cancelAnimationFrame(frame);
       canvas.onpointerenter = canvas.onpointermove = null;
       canvas.onpointerleave = canvas.onpointercancel = null;
-      motion.removeEventListener('change', reset);
     };
   }
   async function renderSubject(n) {

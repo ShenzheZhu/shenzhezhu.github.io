@@ -2,6 +2,14 @@
 
 const links = document.querySelectorAll('a[data-page]');
 const content = document.getElementById('content');
+const mobileMotion = matchMedia(
+  '(pointer: coarse) and (prefers-reduced-motion: no-preference), ' +
+  '(max-width: 768px) and (prefers-reduced-motion: no-preference)',
+);
+
+function homeVisible() {
+  return !document.hidden && !document.querySelector('dialog[open], .modal.active');
+}
 
 function initVideoVolume(root) {
   for (const video of root.querySelectorAll('video')) video.volume = 0.25;
