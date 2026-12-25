@@ -41,11 +41,11 @@
     <button class="modal-close" id="modal-close" aria-label="Close image preview">Close</button>
     <img class="modal-content" id="modal-img" alt="">
   </div>
-  <dialog id="film" aria-label="Humanly launch video">
+  <dialog id="film" aria-labelledby="film-title">
     <div class="screen">
-      <div class="film-header"><span>Humanly</span><button type="button" id="close-film" autofocus>Close ×</button></div>
-      <video controls playsinline preload="none" poster="asset/film-cover.jpg" aria-label="Humanly launch video" data-file="asset/humanly-launch.mp4"></video>
-      <p hidden class="fallback"><a href="asset/humanly-launch.mp4">Open video ↗</a></p>
+      <div class="film-header"><span id="film-title"></span><button type="button" id="close-film" autofocus>Close ×</button></div>
+      <video controls playsinline preload="none" aria-labelledby="film-title"></video>
+      <p hidden class="fallback"><a>Open video ↗</a></p>
     </div>
   </dialog>
   <dialog id="paint" aria-labelledby="paint-title">

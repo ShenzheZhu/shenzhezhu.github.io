@@ -9,14 +9,15 @@
     <button class="print" data-paint="0" aria-label="Open ASCII Paint with the Humanly logo and wordmark"><canvas width="3456" height="1024"></canvas></button>
   </figure>
 </section>
-<section class="spread" aria-label="Gallery, launch video, wardrobe and writing">
+<section class="spread" aria-label="Gallery, films, wardrobe and writing">
   <figure class="painting">
     <div class="works gallery-slide">
       <img src="asset/gallery/monet_villas_bordighera_1884.jpg" alt="Claude Monet, Villas at Bordighera, 1884" width="1200" height="984" tabindex="0">
     </div>
     <figcaption><a class="caption gallery-desc" href="blog/gallery.html">Villas at Bordighera</a></figcaption>
   </figure>
-  <button class="launch" type="button" aria-haspopup="dialog" aria-label="Play Humanly launch video, 1 minute 32 seconds">
+  <button class="launch" type="button" aria-haspopup="dialog" aria-label="Play Humanly launch video, 1 minute 32 seconds"
+    data-film="asset/humanly-launch.mp4" data-poster="asset/film-cover.jpg">
     <img src="asset/humanly-preview.png" alt="" width="1152" height="648">
     <video muted loop playsinline preload="none" src="asset/humanly-preview.mp4" width="672" height="378" aria-hidden="true"></video>
     <span class="caption">Humanly</span>
@@ -29,6 +30,12 @@
     <img src="asset/blog/generated-ui.webp" width="1448" height="1086" alt="">
     <span class="caption">On-Demand Generative User Interface</span>
   </a>
+  <button class="postcard" type="button" aria-haspopup="dialog" aria-label="Play First One by Humanly Postcards, 1 minute 43 seconds"
+    data-film="asset/first-one.mp4">
+    <img src="asset/first-one.jpg" alt="" width="1152" height="648">
+    <video muted loop playsinline preload="none" src="asset/first-one-preview.mp4" width="672" height="378" aria-hidden="true"></video>
+    <span class="caption">First One</span>
+  </button>
   <button id="easter-egg" type="button">
     <span class="mug" aria-hidden="true"></span>
     <span class="caption">© Love™ Always® Wins</span>

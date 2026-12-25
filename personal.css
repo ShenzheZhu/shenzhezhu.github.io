@@ -342,12 +342,19 @@ body:not(.page-home) #content h4 {
   grid-column: 1;
   grid-row: 1 / span 2;
 }
-.launch {
+[data-film] {
   position: relative;
+}
+.launch {
   grid-column: 2;
   grid-row: 1;
 }
-.launch video {
+.postcard {
+  grid-area: 2 / 3;
+  justify-self: end;
+  width: 73%;
+}
+[data-film] video {
   position: absolute;
   inset: 0 auto auto 0;
   width: 100%;
@@ -355,7 +362,7 @@ body:not(.page-home) #content h4 {
   pointer-events: none;
   opacity: 0;
 }
-.launch.is-playing video {
+[data-film].is-playing video {
   opacity: 1;
 }
 .clothes {
@@ -364,10 +371,9 @@ body:not(.page-home) #content h4 {
   width: 86%;
 }
 .generated-ui {
-  grid-area: 1 / 3 / span 2;
+  grid-area: 1 / 3;
   justify-self: center;
   width: 62%;
-  margin-top: 12%;
 }
 .generated-ui .caption {
   text-wrap: balance;
