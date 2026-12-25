@@ -48,38 +48,6 @@
       <p hidden class="fallback"><a>Open video ↗</a></p>
     </div>
   </dialog>
-  <dialog id="paint" aria-labelledby="paint-title">
-    <div class="studio">
-      <header class="tools">
-        <h2 id="paint-title">ASCII Paint</h2>
-        <div class="sources" aria-label="Choose subject">
-          <button data-source="0" aria-pressed="true">Humanly</button>
-          <button data-source="1">Agents</button>
-          <button data-source="2">Portrait</button>
-          <button data-source="3">Link Belt</button>
-          <button data-source="4">Monet</button>
-          <button data-source="5">Blank</button>
-        </div>
-        <button id="exit-art">Close ×</button>
-      </header>
-      <div class="workspace">
-        <canvas id="paper" aria-label="Paint here. Drag to draw on the print."></canvas>
-        <div id="brush" hidden></div>
-      </div>
-      <div class="art-title">
-        <span id="print-name"></span><span id="hint">Drag to reveal the photograph.</span>
-      </div>
-      <footer class="tools">
-        <div class="modes">
-          <button data-mode="photo">Reveal</button>
-          <button data-mode="type">Draw</button>
-          <button data-mode="erase">Erase</button>
-        </div>
-        <label>Brush<input type="range" id="brush-size" min="1" max="14" step="1" value="6"></label>
-        <div class="edit"><button id="undo" disabled>Undo</button><button id="reset-art">Reset</button><button id="save-art">Save PNG ↓</button></div>
-      </footer>
-    </div>
-  </dialog>
   <script src="ascii.js"></script>
   <script src="script.js"></script>
 </body>

@@ -127,7 +127,7 @@ function groupPublicationsByYear() {
 let cleanHome;
 function initGallery() {
   const q = (selector) => content.querySelector(selector);
-  const disconnectPaint = connectPaint();
+  const disconnectPrint = connectPrint();
   const sheet = q('#pose-sheet');
   q('.mascot').onclick = () => sheet.showModal();
   sheet.onclick = () => sheet.close();
@@ -180,7 +180,7 @@ function initGallery() {
   film.onclose = () => video.pause();
   cleanHome = () => {
     tiles.forEach(stopPreview);
-    disconnectPaint();
+    disconnectPrint();
     if (film.open) film.close();
     if (note.open) note.close();
   };

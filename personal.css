@@ -240,7 +240,7 @@ body:not(.page-home) #content h4 {
   aspect-ratio: 2.35;
   min-width: 0;
 }
-.print[data-paint="0"] {
+.print[data-print="0"] {
   position: relative;
   aspect-ratio: 27 / 8;
 }
@@ -572,139 +572,6 @@ body:has(#easter-egg-overlay[open]) {
     overflow-wrap: anywhere;
   }
 }
-/* Interactive prints */
-body:has(#paint[open]) {
-  overflow: hidden;
-}
-#paint {
-  max-width: none;
-  max-height: none;
-  width: 100%;
-  height: 100dvh;
-  background: white;
-  border: 0;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  color: #101010;
-}
-#paint::backdrop {
-  background: white;
-}
-.studio {
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  padding: 0 var(--pad);
-}
-.tools,
-.tools div,
-.art-title,
-.tools label {
-  display: flex;
-  gap: clamp(12px, 1.7cqw, 34px);
-  align-items: center;
-}
-.tools,
-.art-title {
-  justify-content: space-between;
-}
-.studio .tools {
-  padding-block: 18px;
-  margin: 0;
-  flex-wrap: wrap;
-}
-.tools h2 {
-  font-size: 1.4em;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 1;
-}
-.tools button {
-  color: #666;
-  min-height: 38px;
-  white-space: nowrap;
-}
-.tools button[aria-pressed='true'],
-.tools #exit-art,
-.tools #save-art {
-  color: black;
-  font-weight: 600;
-}
-.tools button:hover {
-  color: black;
-}
-.tools button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.tools input {
-  width: clamp(66px, 12cqw, 225px);
-  accent-color: #111;
-}
-.workspace {
-  display: grid;
-  place-items: center;
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-}
-#paper {
-  position: absolute;
-  display: block;
-  cursor: crosshair;
-  touch-action: none;
-}
-#brush {
-  position: absolute;
-  border-radius: 50%;
-  outline: 1px solid white;
-  box-shadow: 0 0 0 2px #222;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-.art-title {
-  color: #646464;
-  font-size: 0.93em;
-  padding-block: 15px;
-}
-#hint {
-  text-align: end;
-}
-@container page (max-width: 768px) {
-  .studio .tools {
-    gap: 6px 10px;
-    padding-block: 5px;
-  }
-  .tools h2 {
-    font-size: 18px;
-  }
-  .tools .sources {
-    order: 3;
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    font-size: 13px;
-    gap: 0 10px;
-  }
-  .studio footer.tools {
-    display: flex;
-    flex-direction: row;
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
-  }
-  .tools .edit {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .tools label {
-    gap: 4px;
-  }
-  .art-title {
-    font-size: 12px;
-    gap: 20px;
-    align-items: start;
-  }
-}
 body:has(#film[open]) {
   overflow: hidden;
 }
@@ -745,7 +612,6 @@ body:has(#film[open]) {
 #film .fallback a {
   text-decoration: underline;
 }
-.tools button:focus-visible,
 .film-header button:focus-visible {
   outline: none;
   color: #1946b0;
